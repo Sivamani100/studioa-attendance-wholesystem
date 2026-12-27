@@ -342,7 +342,7 @@ export function QrScannerClient({
                   <div className="h-64 w-64 rounded-[0.5rem] bg-[var(--surface-muted)]" />
                 )}
                 <div className="flex items-center gap-1.5 text-[0.875rem] font-medium text-[#0F172A]">
-                  <ShieldCheck className="h-4 w-4 text-[#1D4ED8]" />
+                  <ShieldCheck className="h-4 w-4 text-[#1474BC]" />
                   <span>Signed 60-second QR · Valid only within office GPS radius</span>
                 </div>
               </div>

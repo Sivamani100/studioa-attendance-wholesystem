@@ -69,10 +69,10 @@ export function OfficeMapPicker({
       const activePinIcon = L.divIcon({
         className: "",
         html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);">
-          <div style="width:28px;height:28px;border-radius:9999px;background:#1D4ED8;border:3px solid #ffffff;box-shadow:0 4px 10px rgba(15,23,42,0.3);display:flex;align-items:center;justify-content:center;">
+          <div style="width:28px;height:28px;border-radius:9999px;background:#1474BC;border:3px solid #ffffff;box-shadow:0 4px 10px rgba(15,23,42,0.3);display:flex;align-items:center;justify-content:center;">
             <div style="width:8px;height:8px;border-radius:9999px;background:#ffffff;"></div>
           </div>
-          <div style="width:3px;height:8px;background:#1D4ED8;border-radius:2px;margin-top:-2px;"></div>
+          <div style="width:3px;height:8px;background:#1474BC;border-radius:2px;margin-top:-2px;"></div>
         </div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
@@ -86,8 +86,8 @@ export function OfficeMapPicker({
 
       const activeCircle = L.circle([startLat, startLng], {
         radius: Math.max(20, Number(radiusMeters) || 120),
-        color: "#1D4ED8",
-        fillColor: "#3B82F6",
+        color: "#1474BC",
+        fillColor: "#54BCB4",
         fillOpacity: 0.16,
         weight: 2,
       }).addTo(mapInstance);

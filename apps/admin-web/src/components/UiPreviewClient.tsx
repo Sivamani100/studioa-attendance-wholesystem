@@ -78,17 +78,17 @@ export function UiPreviewClient() {
       </div>
 
       {/* Tokens */}
-      <SectionCard title="Color Tokens (Blue Light & Dark System)">
+      <SectionCard title="Color Tokens (Reference Semantic Palette)">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-[0.75rem]">
           {[
-            { name: "Primary", hex: "#1D4ED8" },
-            { name: "Hover", hex: "#1E40AF" },
-            { name: "Pressed", hex: "#1E3A8A" },
-            { name: "Primary Soft", hex: "#EFF6FF" },
-            { name: "Accent", hex: "#F59E0B" },
-            { name: "Danger", hex: "#DC2626" },
-            { name: "Background", hex: "#F8FAFC" },
-            { name: "Dark Bg", hex: "#0B1220" },
+            { name: "Primary Teal", hex: "#326662" },
+            { name: "Working Blue", hex: "#1474BC" },
+            { name: "Break Mint", hex: "#54BCB4" },
+            { name: "Overtime", hex: "#FC8000" },
+            { name: "Day Off", hex: "#F4C400" },
+            { name: "Late / Alert", hex: "#E44808" },
+            { name: "Approved", hex: "#3E8E41" },
+            { name: "Dark Ink", hex: "#1C202C" },
           ].map((c) => (
             <div key={c.name} className="rounded-[0.5rem] border border-[var(--border)] bg-[var(--surface)] p-2">
               <div className="h-8 rounded-[0.375rem] border border-[var(--border)] mb-2" style={{ backgroundColor: c.hex }} />
@@ -201,9 +201,9 @@ export function UiPreviewClient() {
         <SectionCard title="Attendance Trend & List Rows" contentClassName="space-y-4">
           <TrendChart data={SAMPLE_TREND} />
           <div className="pt-2">
-            <ListRow label="Mobile App Check-In" value={10} dotColor="#1D4ED8" />
-            <ListRow label="Gate Kiosk" value={2} dotColor="#3B82F6" />
-            <ListRow label="Marked by Admin" value={1} dotColor="#F59E0B" />
+            <ListRow label="Mobile App Check-In" value={10} dotColor="#1474BC" />
+            <ListRow label="Gate Kiosk" value={2} dotColor="#54BCB4" />
+            <ListRow label="Marked by Admin" value={1} dotColor="#FC8000" />
           </div>
         </SectionCard>
       </div>

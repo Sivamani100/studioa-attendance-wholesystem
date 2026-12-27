@@ -3,10 +3,11 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Clock, Inbox, X } from "lucid
 import { cn } from "./cn";
 import { Button } from "./Button";
 
-export type BadgeVariant = "primary" | "neutral" | "warning" | "danger" | "muted";
+export type BadgeVariant = "primary" | "success" | "neutral" | "warning" | "danger" | "muted";
 
 const BADGE_VARIANTS: Record<BadgeVariant, string> = {
-  primary: "bg-[var(--primary-soft)] text-[var(--link)] border border-[var(--soft-border)]",
+  primary: "bg-[var(--working-soft)] text-[var(--working)] border border-[var(--working-border)]",
+  success: "bg-[var(--success-soft)] text-[var(--success-text)] border border-[var(--success-border)]",
   neutral: "bg-[var(--surface-muted)] text-[var(--secondary)] border border-[var(--border)]",
   warning: "bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]",
   danger: "bg-[var(--danger-soft)] text-[var(--danger-text)] border border-[var(--danger-border)]",
@@ -32,7 +33,7 @@ export function Badge({
         className
       )}
     >
-      {showIcon && variant === "primary" && <CheckCircle2 className="h-3 w-3 shrink-0" />}
+      {showIcon && (variant === "primary" || variant === "success") && <CheckCircle2 className="h-3 w-3 shrink-0" />}
       {showIcon && variant === "warning" && <Clock className="h-3 w-3 shrink-0" />}
       {showIcon && variant === "danger" && <AlertTriangle className="h-3 w-3 shrink-0" />}
       {children}

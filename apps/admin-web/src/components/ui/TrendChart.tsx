@@ -20,10 +20,10 @@ export interface TrendDatum {
 }
 
 const SERIES = [
-  { key: "present_count", label: "Present", color: "var(--chart-present, #1D4ED8)" },
-  { key: "half_day_count", label: "Half Day", color: "var(--chart-half, #93C5FD)" },
-  { key: "late_count", label: "Late", color: "var(--chart-late, #F59E0B)" },
-  { key: "leave_or_absent_count", label: "Leave / Absent", color: "var(--chart-absent, #CBD5E1)" },
+  { key: "present_count", label: "Present", color: "var(--chart-present, #1474BC)" },
+  { key: "half_day_count", label: "Half Day", color: "var(--chart-half, #54BCB4)" },
+  { key: "late_count", label: "Late", color: "var(--chart-late, #E44808)" },
+  { key: "leave_or_absent_count", label: "Leave / Absent", color: "var(--chart-absent, #F4C400)" },
 ] as const;
 
 export function TrendChart({ data }: { data: TrendDatum[] }) {
@@ -80,21 +80,23 @@ export function TrendChart({ data }: { data: TrendDatum[] }) {
               cursor={{ fill: "var(--surface-muted)" }}
               labelFormatter={(_lbl, payload) => payload?.[0]?.payload?.label ?? _lbl}
               contentStyle={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
+                backgroundColor: "#1C202C",
+                borderColor: "#1C202C",
                 borderRadius: "0.5rem",
                 fontSize: "0.75rem",
-                color: "var(--text)",
+                color: "#FFFFFF",
               }}
+              itemStyle={{ color: "#E5E7EB" }}
+              labelStyle={{ color: "#FFFFFF", fontWeight: 600 }}
             />
-            <Bar dataKey="present_count" name="Present" stackId="att" fill="#1D4ED8" isAnimationActive={false} />
-            <Bar dataKey="half_day_count" name="Half Day" stackId="att" fill="#93C5FD" isAnimationActive={false} />
-            <Bar dataKey="late_count" name="Late" stackId="att" fill="#F59E0B" isAnimationActive={false} />
+            <Bar dataKey="present_count" name="Present" stackId="att" fill="var(--chart-present, #1474BC)" isAnimationActive={false} />
+            <Bar dataKey="half_day_count" name="Half Day" stackId="att" fill="var(--chart-half, #54BCB4)" isAnimationActive={false} />
+            <Bar dataKey="late_count" name="Late" stackId="att" fill="var(--chart-late, #E44808)" isAnimationActive={false} />
             <Bar
               dataKey="leave_or_absent_count"
               name="Leave / Absent"
               stackId="att"
-              fill="#CBD5E1"
+              fill="var(--chart-absent, #F4C400)"
               radius={[4, 4, 0, 0]}
               isAnimationActive={false}
             />

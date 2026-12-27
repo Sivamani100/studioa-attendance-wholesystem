@@ -106,10 +106,10 @@ export function ReportsClient({ since, days, branches, leaves }: any) {
         </SectionCard>
 
         <SectionCard title="Attendance Exceptions (30 Days)">
-          <ListRow label="Late Arrivals" value={formatIndianNumber(metrics.late)} dotColor="#F59E0B" />
-          <ListRow label="Missed Check-Outs" value={formatIndianNumber(metrics.incomplete)} dotColor="#93C5FD" />
-          <ListRow label="Manual Corrections" value={formatIndianNumber(metrics.manual)} dotColor="#1D4ED8" />
-          <ListRow label="Approved Leave Days" value={formatIndianNumber(metrics.totalLeaves)} dotColor="#94A3B8" />
+          <ListRow label="Late Arrivals" value={formatIndianNumber(metrics.late)} dotColor="#E44808" />
+          <ListRow label="Missed Check-Outs" value={formatIndianNumber(metrics.incomplete)} dotColor="#FC8000" />
+          <ListRow label="Manual Corrections" value={formatIndianNumber(metrics.manual)} dotColor="#1474BC" />
+          <ListRow label="Approved Leave Days" value={formatIndianNumber(metrics.totalLeaves)} dotColor="#F4C400" />
         </SectionCard>
       </div>
     </div>
