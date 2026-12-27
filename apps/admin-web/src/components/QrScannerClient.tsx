@@ -341,7 +341,7 @@ export function QrScannerClient({
                 ) : (
                   <div className="h-64 w-64 rounded-[0.5rem] bg-[var(--surface-muted)]" />
                 )}
-                <div className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-[#0F172A]">
+                <div className="flex items-center gap-1.5 text-[0.875rem] font-medium text-[#0F172A]">
                   <ShieldCheck className="h-4 w-4 text-[#1D4ED8]" />
                   <span>Signed 60-second QR · Valid only within office GPS radius</span>
                 </div>
@@ -452,7 +452,7 @@ export function QrScannerClient({
                 </div>
                 <div className="space-y-1">
                   <div className="text-[0.9375rem] font-semibold text-white">Camera Ready</div>
-                  <p className="text-[0.8125rem] text-slate-300 max-w-sm">
+                  <p className="text-[0.875rem] text-slate-300 max-w-sm">
                     Click Start Camera to scan an employee&apos;s QR code, or use a USB barcode scanner below.
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export function QrScannerClient({
                   value={manualToken}
                   onChange={(e) => setManualToken(e.target.value)}
                   placeholder="Scan or paste GWATT:v1:... token"
-                  className="font-mono text-[0.8125rem]"
+                  className="font-mono text-[0.875rem]"
                 />
               </Field>
             </div>
@@ -513,7 +513,7 @@ export function QrScannerClient({
                   {lastResult.event_type === "check_in" ? "Checked In" : "Checked Out"}
                 </Badge>
               </div>
-              <div className="flex items-center justify-between text-[0.8125rem] text-[var(--secondary)] pt-1 border-t border-[var(--soft-border)] tabular-nums">
+              <div className="flex items-center justify-between text-[0.875rem] text-[var(--secondary)] pt-1 border-t border-[var(--soft-border)] tabular-nums">
                 <span className="inline-flex items-center gap-1.5 text-[var(--link)] font-medium">
                   <CheckCircle2 className="h-4 w-4" />
                   {lastResult.already_marked ? "Already marked moments ago" : "Saved on server"}

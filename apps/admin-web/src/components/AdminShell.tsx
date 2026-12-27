@@ -209,13 +209,13 @@ export function AdminShell({
               isIconOnly ? "w-full justify-center" : "md:max-xl:w-full md:max-xl:justify-center"
             }`}
           >
-            <div className="h-8 w-8 rounded-[0.5rem] bg-[var(--primary)] text-white flex items-center justify-center shrink-0">
-              <ShieldCheck className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-[0.5rem] bg-[var(--surface-muted)] border border-[var(--border)] flex items-center justify-center shrink-0 p-1">
+              <img src="/studio-a-logo.svg" alt="Studio A Architectures" className="h-full w-full object-contain" />
             </div>
             {!isIconOnly && (
               <div className={`leading-tight truncate ${isDrawer ? "" : "hidden xl:block"}`}>
-                <div className="text-[0.8125rem] font-bold tracking-tight text-[var(--link)]">GATEWAY</div>
-                <div className="text-[0.75rem] font-medium text-[var(--text-muted)]">Attendance</div>
+                <div className="text-[0.875rem] font-bold tracking-tight text-[var(--text)]">Studio A</div>
+                <div className="text-[0.75rem] font-medium text-[var(--text-muted)]">Architectures</div>
               </div>
             )}
           </Link>
@@ -332,7 +332,7 @@ export function AdminShell({
             </div>
             {!isIconOnly && (
               <div className={`min-w-0 ${isDrawer ? "" : "hidden xl:block"}`}>
-                <div className="text-[0.8125rem] font-medium text-[var(--text)] truncate">{profile.full_name}</div>
+                <div className="text-[0.875rem] font-medium text-[var(--text)] truncate">{profile.full_name}</div>
                 <div className="text-[0.75rem] text-[var(--text-muted)] truncate">
                   {ROLE_LABELS[profile.role] ?? profile.role}
                 </div>
@@ -368,38 +368,167 @@ export function AdminShell({
         {renderSidebarContent(false)}
       </aside>
 
-      {/* Mobile Drawer (< 768px) */}
+      {/* Mobile Bottom Sheet Menu (< md) — true mobile style, not a desktop sidebar */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          <div className="fixed inset-0 bg-slate-950/50" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 w-[15rem] h-full bg-[var(--surface)] border-r border-[var(--border)] flex flex-col justify-between">
-            {renderSidebarContent(true)}
-          </aside>
+        <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
+          <div className="fixed inset-0 bg-black/45" onClick={() => setMobileOpen(false)} />
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative z-10 w-full max-h-[85dvh] rounded-t-[1.25rem] bg-[var(--surface)] border-t border-[var(--border)] shadow-2xl flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]"
+          >
+            {/* Drag handle */}
+            <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+              <div className="w-10 h-1 rounded-full bg-[var(--border-strong)]" />
+            </div>
+
+            {/* Header */}
+            <div className="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-9 w-9 rounded-[0.5rem] bg-[var(--surface-muted)] border border-[var(--border)] flex items-center justify-center shrink-0 p-1">
+                  <img src="/studio-a-logo.svg" alt="Studio A Architectures" className="h-full w-full object-contain" />
+                </div>
+                <div className="leading-tight truncate">
+                  <div className="text-[0.9375rem] font-bold text-[var(--text)]">Studio A</div>
+                  <div className="text-[0.75rem] text-[var(--text-muted)]">Architectures</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setLang(lang === "EN" ? "TE" : lang === "TE" ? "HI" : "EN")}
+                  className="h-9 px-3 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] text-[0.75rem] font-semibold text-[var(--text)] cursor-pointer"
+                >
+                  {lang}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close menu"
+                  className="h-9 w-9 rounded-full border border-[var(--border)] bg-[var(--surface)] inline-flex items-center justify-center text-[var(--secondary)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable mobile 2-column tile groups */}
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setCmdOpen(true);
+                }}
+                className="w-full h-11 rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 flex items-center gap-2.5 text-[0.875rem] text-[var(--text-muted)] cursor-pointer"
+              >
+                <Search className="h-4 w-4 shrink-0" />
+                <span>Search staff or pages...</span>
+              </button>
+
+              {sections.map((section) => (
+                <div key={section.title} className="space-y-2">
+                  <div className="px-0.5 text-[0.75rem] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    {section.title}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {section.items.map((item) => {
+                      const Icon = item.icon;
+                      const active =
+                        pendingHref === item.href ||
+                        (!pendingHref && (pathname === item.href || pathname.startsWith(item.href + "/")));
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          prefetch={true}
+                          onClick={() => {
+                            if (pathname !== item.href) setPendingHref(item.href);
+                            setMobileOpen(false);
+                          }}
+                          className={`min-h-[3.5rem] rounded-[0.75rem] border px-3 py-2.5 flex items-center gap-2.5 transition-colors duration-150 ${
+                            active
+                              ? "bg-[var(--primary-soft)] border-[var(--soft-border)] text-[var(--link)]"
+                              : "bg-[var(--surface)] border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-muted)]"
+                          }`}
+                        >
+                          <div
+                            className={`h-8 w-8 rounded-[0.5rem] flex items-center justify-center shrink-0 ${
+                              active
+                                ? "bg-[var(--surface)] text-[var(--link)]"
+                                : "bg-[var(--surface-muted)] text-[var(--secondary)]"
+                            }`}
+                          >
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[0.8125rem] font-medium leading-tight truncate">{item.label}</div>
+                            {typeof item.badge === "number" && item.badge > 0 && (
+                              <span className="inline-block mt-0.5 text-[0.6875rem] font-semibold text-[var(--accent-text)] tabular-nums">
+                                {item.badge} pending
+                              </span>
+                            )}
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer profile + sign out */}
+            <div className="px-4 py-3 border-t border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-3 shrink-0">
+              <Link
+                href={`/people/${profile.id}`}
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2.5 min-w-0"
+              >
+                <div className="h-9 w-9 rounded-full bg-[var(--primary-soft)] text-[var(--link)] border border-[var(--soft-border)] text-[0.75rem] font-semibold flex items-center justify-center shrink-0">
+                  {initials || "AD"}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[0.875rem] font-semibold text-[var(--text)] truncate">{profile.full_name}</div>
+                  <div className="text-[0.75rem] text-[var(--text-muted)] truncate">
+                    {ROLE_LABELS[profile.role] ?? profile.role}
+                  </div>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="h-9 px-3 rounded-full border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger-text)] text-[0.8125rem] font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-        {/* Sticky Top Bar 3.5rem */}
-        <header className="sticky top-0 z-30 h-[3.5rem] shrink-0 bg-[var(--surface)] border-b border-[var(--border)] px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        {/* Sticky Top App Bar — taller 4rem on mobile, 3.5rem on desktop */}
+        <header className="sticky top-0 z-30 h-[4rem] md:h-[3.5rem] shrink-0 bg-[var(--surface)] border-b border-[var(--border)] px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden h-10 w-10 -ml-2 rounded-[0.5rem] inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--primary-soft)] cursor-pointer"
+              className="md:hidden h-10 w-10 -ml-1.5 rounded-full inline-flex items-center justify-center text-[var(--text)] hover:bg-[var(--surface-muted)] cursor-pointer shrink-0"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <PageIcon className="h-4 w-4 text-[var(--link)] shrink-0" />
-            <h1 className="text-[1.125rem] font-semibold text-[var(--text)] truncate">{currentPage.label}</h1>
+            <PageIcon className="hidden md:block h-4 w-4 text-[var(--link)] shrink-0" />
+            <h1 className="text-[1.1875rem] md:text-[1.125rem] font-semibold text-[var(--text)] truncate">{currentPage.label}</h1>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="h-[2.25rem] inline-flex items-center gap-2 rounded-[0.5rem] border border-[var(--border)] bg-[var(--surface)] px-3 text-[0.8125rem] text-[var(--text-muted)] hover:bg-[var(--surface-muted)] cursor-pointer"
+              className="hidden md:inline-flex h-[2.25rem] items-center gap-2 rounded-[0.5rem] border border-[var(--border)] bg-[var(--surface)] px-3 text-[0.875rem] text-[var(--text-muted)] hover:bg-[var(--surface-muted)] cursor-pointer"
             >
               <Search className="h-4 w-4" />
               <span className="hidden md:inline">Search...</span>
@@ -411,13 +540,13 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setLang(lang === "EN" ? "TE" : lang === "TE" ? "HI" : "EN")}
-              className="hidden sm:inline-flex h-[2.25rem] items-center rounded-[0.5rem] border border-[var(--border)] bg-[var(--surface)] px-3 text-[0.75rem] font-medium text-[var(--secondary)] hover:bg-[var(--surface-muted)] cursor-pointer"
+              className="hidden md:inline-flex h-[2.25rem] items-center rounded-[0.5rem] border border-[var(--border)] bg-[var(--surface)] px-3 text-[0.75rem] font-medium text-[var(--secondary)] hover:bg-[var(--surface-muted)] cursor-pointer"
               title="Switch language"
             >
               {lang}
             </button>
 
-            <div className="relative">
+            <div className="relative hidden md:block">
               <IconButton
                 size="md"
                 variant="secondary"
@@ -431,27 +560,37 @@ export function AdminShell({
               </IconButton>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] shadow-lg z-40 p-3 space-y-2">
-                  <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-                    <span className="text-[0.8125rem] font-semibold text-[var(--text)]">Notifications</span>
-                    {unreadCount > 0 && (
+                <div className="fixed bottom-5 right-5 w-[min(24rem,calc(100vw-2.5rem))] rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] shadow-xl z-50 p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+                    <span className="text-[0.875rem] font-semibold text-[var(--text)]">Notifications</span>
+                    <div className="flex items-center gap-3">
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={markAllRead}
+                          className="text-[0.75rem] font-medium text-[var(--link)] hover:underline cursor-pointer"
+                        >
+                          Mark all read
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={markAllRead}
-                        className="text-[0.75rem] font-medium text-[var(--link)] hover:underline cursor-pointer"
+                        onClick={() => setNotifOpen(false)}
+                        aria-label="Close notifications"
+                        className="text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
                       >
-                        Mark all read
+                        <X className="h-4 w-4" />
                       </button>
-                    )}
+                    </div>
                   </div>
                   {notifications.length === 0 ? (
-                    <p className="text-[0.8125rem] text-[var(--text-muted)] py-4 text-center">No notifications yet.</p>
+                    <p className="text-[0.875rem] text-[var(--text-muted)] py-5 text-center">No notifications yet.</p>
                   ) : (
-                    <div className="max-h-64 overflow-y-auto divide-y divide-[var(--border)]">
+                    <div className="max-h-72 overflow-y-auto divide-y divide-[var(--border)]">
                       {notifications.map((n) => (
-                        <div key={n.id} className="py-2 text-[0.8125rem]">
+                        <div key={n.id} className="py-2.5 text-[0.875rem]">
                           <div className="font-medium text-[var(--text)]">{n.title}</div>
-                          <div className="text-[var(--secondary)] mt-0.5">{n.body}</div>
+                          <div className="text-[var(--secondary)] mt-0.5 leading-snug">{n.body}</div>
                           <div className="text-[0.75rem] text-[var(--text-muted)] mt-1">{formatIstDateTime(n.created_at)}</div>
                         </div>
                       ))}
@@ -461,19 +600,90 @@ export function AdminShell({
               )}
             </div>
 
-            <Link href={`/people/${profile.id}`} aria-label="My Profile">
-              <IconButton size="md" variant="secondary">
-                <User className="h-4 w-4 text-[var(--secondary)]" />
-              </IconButton>
+            <Link
+              href={`/people/${profile.id}`}
+              aria-label="My Profile"
+              className="touch-target h-[2.25rem] w-[2.25rem] rounded-full border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] inline-flex items-center justify-center shrink-0 transition-[background-color,border-color] duration-150 ease-out"
+            >
+              <User className="h-4 w-4 text-[var(--secondary)]" />
             </Link>
           </div>
         </header>
 
-        {/* Scrollable Content with stable gutter, container query region, and centered max-width */}
-        <main className="flex-1 overflow-y-auto [scrollbar-gutter:stable] pt-6 px-4 sm:px-6 md:px-8 pb-8">
-          <div className="cq-region mx-auto w-full max-w-[96rem]">{children}</div>
+        {/* Scrollable Content with bottom nav clearance on mobile */}
+        <main className="flex-1 overflow-y-auto [scrollbar-gutter:stable] pt-5 px-4 sm:pt-7 sm:px-8 lg:px-10 pb-24 md:pb-12">
+          <div className="cq-region mx-auto w-full max-w-[100rem]">{children}</div>
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar (< md) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="h-[4rem] grid grid-cols-5">
+          {[
+            { href: "/dashboard", label: "Overview", icon: LayoutGrid, badge: 0 },
+            { href: "/attendance", label: "Attendance", icon: Clock, badge: 0 },
+            { href: "/approvals", label: "Approvals", icon: Inbox, badge: counts.approvals },
+            { href: "/people", label: "Staff", icon: Users, badge: 0 },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active =
+              pendingHref === item.href ||
+              (!pendingHref && (pathname === item.href || pathname.startsWith(item.href + "/")));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={true}
+                onClick={() => {
+                  if (pathname !== item.href) setPendingHref(item.href);
+                }}
+                className="flex flex-col items-center justify-center gap-0.5 min-w-0 px-1"
+              >
+                <div
+                  className={`relative px-3.5 py-1 rounded-full transition-colors duration-150 ${
+                    active ? "bg-[var(--primary-soft)] text-[var(--link)]" : "text-[var(--muted)]"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                  {item.badge > 0 && (
+                    <span className="absolute top-0.5 right-2 h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--surface)]" />
+                  )}
+                </div>
+                <span
+                  className={`text-[0.6875rem] leading-tight truncate max-w-full ${
+                    active ? "font-semibold text-[var(--link)]" : "font-medium text-[var(--muted)]"
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 min-w-0 px-1 cursor-pointer"
+          >
+            <div
+              className={`px-3.5 py-1 rounded-full transition-colors duration-150 ${
+                mobileOpen ? "bg-[var(--primary-soft)] text-[var(--link)]" : "text-[var(--muted)]"
+              }`}
+            >
+              <Menu className="h-5 w-5" />
+            </div>
+            <span
+              className={`text-[0.6875rem] leading-tight ${
+                mobileOpen ? "font-semibold text-[var(--link)]" : "font-medium text-[var(--muted)]"
+              }`}
+            >
+              More
+            </span>
+          </button>
+        </div>
+      </nav>
 
       {/* Quick Search Dialog */}
       {cmdOpen && (

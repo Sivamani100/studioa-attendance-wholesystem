@@ -13,11 +13,13 @@ import {
   SegmentedTabs,
   Select,
   TableCard,
+  useToast,
 } from "@/components/ui";
 
 export function HelpdeskClient({ adminProfile, tickets, docs, admins }: any) {
   const router = useRouter();
   const supabase = createClient();
+  const { toast } = useToast();
   const [tab, setTab] = useState<"tickets" | "docs">("tickets");
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<{ type: "info" | "error"; text: string } | null>(null);
@@ -29,6 +31,12 @@ export function HelpdeskClient({ adminProfile, tickets, docs, admins }: any) {
     setTicketsList(tickets);
     setDocsList(docs);
   }, [tickets, docs]);
+
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
 
   async function updateTicket(id: string, status: string, assignedTo?: string) {
     const patch: any = { status };
@@ -72,16 +80,7 @@ export function HelpdeskClient({ adminProfile, tickets, docs, admins }: any) {
   }
 
   return (
-    <div className="space-y-6">
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
-
+    <div className="space-y-7">
       <SegmentedTabs
         value={tab}
         onChange={setTab}
@@ -113,7 +112,7 @@ export function HelpdeskClient({ adminProfile, tickets, docs, admins }: any) {
                   </Badge>
                 </div>
 
-                <p className="text-[0.8125rem] text-[var(--text-secondary)]">{t.description}</p>
+                <p className="text-[0.875rem] text-[var(--text-secondary)]">{t.description}</p>
 
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <Select
@@ -146,43 +145,68 @@ export function HelpdeskClient({ adminProfile, tickets, docs, admins }: any) {
       ) : docsList.length === 0 ? (
         <EmptyState message="No uploaded documents to verify." />
       ) : (
-        <TableCard>
-          <table className="w-full text-left text-[0.8125rem]">
-            <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-              <tr>
-                <th className="px-4">Employee</th>
-                <th className="px-4">Document</th>
-                <th className="px-4">Type</th>
-                <th className="px-4">Status</th>
-                <th className="px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {docsList.map((d: any) => (
-                <tr key={d.id} className="h-[2.75rem] hover:bg-[var(--surface-subtle)]/70">
-                  <td className="px-4 font-medium text-[var(--text)]">{d.profiles?.full_name}</td>
-                  <td className="px-4 text-[var(--text-secondary)]">{d.title}</td>
-                  <td className="px-4 uppercase text-[0.75rem] text-[var(--text-muted)]">{d.doc_type.replace("_", " ")}</td>
-                  <td className="px-4">
-                    <Badge variant={d.verification_status === "verified" ? "primary" : d.verification_status === "pending" ? "warning" : "muted"}>
-                      {d.verification_status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 text-right">
-                    {d.verification_status === "pending" ? (
-                      <div className="inline-flex gap-1.5">
-                        <Button size="sm" variant="danger" onClick={() => verifyDoc(d.id, "rejected")}>Reject</Button>
-                        <Button size="sm" variant="primary" onClick={() => verifyDoc(d.id, "verified")}>Verify</Button>
-                      </div>
-                    ) : (
-                      <span className="text-[0.75rem] text-[var(--text-muted)]">Verified</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableCard>
+        <>
+          <div className="hidden md:block">
+            <TableCard>
+              <table className="w-full text-left text-[0.875rem]">
+                <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                  <tr>
+                    <th className="px-4">Employee</th>
+                    <th className="px-4">Document</th>
+                    <th className="px-4">Type</th>
+                    <th className="px-4">Status</th>
+                    <th className="px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)]">
+                  {docsList.map((d: any) => (
+                    <tr key={d.id} className="h-[2.75rem] hover:bg-[var(--surface-subtle)]/70">
+                      <td className="px-4 font-medium text-[var(--text)]">{d.profiles?.full_name}</td>
+                      <td className="px-4 text-[var(--text-secondary)]">{d.title}</td>
+                      <td className="px-4 uppercase text-[0.75rem] text-[var(--text-muted)]">{d.doc_type.replace("_", " ")}</td>
+                      <td className="px-4">
+                        <Badge variant={d.verification_status === "verified" ? "primary" : d.verification_status === "pending" ? "warning" : "muted"}>
+                          {d.verification_status}
+                        </Badge>
+                      </td>
+                      <td className="px-4 text-right">
+                        {d.verification_status === "pending" ? (
+                          <div className="inline-flex gap-1.5">
+                            <Button size="sm" variant="danger" onClick={() => verifyDoc(d.id, "rejected")}>Reject</Button>
+                            <Button size="sm" variant="primary" onClick={() => verifyDoc(d.id, "verified")}>Verify</Button>
+                          </div>
+                        ) : (
+                          <span className="text-[0.75rem] text-[var(--text-muted)]">Verified</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableCard>
+          </div>
+          <div className="md:hidden space-y-3">
+            {docsList.map((d: any) => (
+              <div key={d.id} className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[0.875rem] font-semibold text-[var(--text)] truncate">{d.profiles?.full_name}</div>
+                    <div className="text-[0.75rem] text-[var(--text-muted)] truncate mt-0.5">{d.title}</div>
+                  </div>
+                  <Badge variant={d.verification_status === "verified" ? "primary" : d.verification_status === "pending" ? "warning" : "muted"}>
+                    {d.verification_status}
+                  </Badge>
+                </div>
+                {d.verification_status === "pending" && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button size="sm" variant="danger" onClick={() => verifyDoc(d.id, "rejected")}>Reject</Button>
+                    <Button size="sm" variant="primary" onClick={() => verifyDoc(d.id, "verified")}>Verify</Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

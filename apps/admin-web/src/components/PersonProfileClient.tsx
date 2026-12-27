@@ -114,6 +114,12 @@ export function PersonProfileClient({
   }, [person.qr_token, person.id]);
 
   useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
+
+  useEffect(() => {
     let active = true;
     const payload = `GWATT:v1:${qrToken}`;
     QRCode.toDataURL(payload, { width: 280, margin: 2, color: { dark: "#0F172A", light: "#FFFFFF" } })
@@ -290,8 +296,8 @@ export function PersonProfileClient({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/people">
           <Button size="md" variant="secondary">
             <ArrowLeft className="h-4 w-4" /> Back to Staff Directory
@@ -301,15 +307,6 @@ export function PersonProfileClient({
           <UserCog className="h-4 w-4" /> Edit Worker Details
         </Button>
       </div>
-
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
 
       {/* Identity Header Card */}
       <SectionCard>
@@ -512,7 +509,7 @@ export function PersonProfileClient({
         <div className="space-y-5">
           <TableCard title="Daily Attendance Log (Last 60 Days)">
             {attendanceDays.length === 0 ? (
-              <div className="p-6 text-center text-[0.8125rem] text-[var(--text-muted)]">No attendance days logged yet.</div>
+              <div className="p-6 text-center text-[0.875rem] text-[var(--text-muted)]">No attendance days logged yet.</div>
             ) : (
               <table className="w-full text-left text-[0.875rem]">
                 <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">

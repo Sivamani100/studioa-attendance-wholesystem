@@ -31,6 +31,12 @@ export function AnnouncementsClient({ adminProfile, policies, branches, acks }: 
     setList(policies);
   }, [policies]);
 
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
+
   async function publish(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -59,16 +65,7 @@ export function AnnouncementsClient({ adminProfile, policies, branches, acks }: 
   }
 
   return (
-    <div className="space-y-6">
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--soft-border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--link)] font-medium">
-            {notice.text}
-          </div>
-        ))}
-
+    <div className="space-y-7">
       <SectionCard title="Publish Notice or Company Policy" subtitle="Visible on the staff mobile app immediately">
         <form onSubmit={publish} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -124,7 +121,7 @@ export function AnnouncementsClient({ adminProfile, policies, branches, acks }: 
                     {p.requires_ack && <Badge variant="primary" showIcon>{ackCount} acknowledged</Badge>}
                   </div>
                 </div>
-                <p className="text-[0.8125rem] text-[var(--text-secondary)]">{p.body_markdown}</p>
+                <p className="text-[0.875rem] text-[var(--text-secondary)]">{p.body_markdown}</p>
                 <div className="text-[0.75rem] text-[var(--text-muted)]">Published {formatIstDateTime(p.published_at)}</div>
               </SectionCard>
             );

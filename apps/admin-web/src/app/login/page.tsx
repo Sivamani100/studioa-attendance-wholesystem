@@ -3,7 +3,6 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ShieldCheck } from "lucide-react";
 import { Button, ErrorState, Field, Input } from "@/components/ui";
 
 function LoginForm() {
@@ -39,16 +38,16 @@ function LoginForm() {
   return (
     <div className="w-full max-w-[420px] rounded-[0.75rem] bg-[var(--surface)] p-6 border border-[var(--border)] space-y-5">
       <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-[0.5rem] bg-[var(--primary)] text-white flex items-center justify-center shrink-0">
-          <ShieldCheck className="h-5 w-5" />
+        <div className="h-11 w-11 rounded-[0.5rem] bg-[var(--surface-muted)] border border-[var(--border)] flex items-center justify-center shrink-0 p-1">
+          <img src="/studio-a-logo.svg" alt="Studio A Architectures" className="h-full w-full object-contain" />
         </div>
         <div>
-          <h1 className="text-[1.125rem] font-semibold text-[var(--text)]">Gateway Attendance</h1>
+          <h1 className="text-[1.125rem] font-semibold text-[var(--text)] leading-tight">Studio A Architectures</h1>
           <p className="text-[0.75rem] text-[var(--text-muted)]">Admin &amp; Manager Sign In</p>
         </div>
       </div>
 
-      <p className="text-[0.8125rem] text-[var(--text-secondary)]">
+      <p className="text-[0.875rem] text-[var(--text-secondary)]">
         Sign in with your administrator email and password to manage attendance, leave, shifts, and payroll exports.
       </p>
 
@@ -86,7 +85,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--background)] px-4">
-      <Suspense fallback={<div className="text-[0.8125rem] text-[var(--text-muted)]">Loading...</div>}>
+      <Suspense fallback={<div className="text-[0.875rem] text-[var(--text-muted)]">Loading...</div>}>
         <LoginForm />
       </Suspense>
     </div>

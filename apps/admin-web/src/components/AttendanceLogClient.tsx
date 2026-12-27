@@ -94,6 +94,12 @@ export function AttendanceLogClient({
     setSelectedIds([]);
   }, [workDate, days]);
 
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
+
   const dayMap = useMemo(() => {
     const m = new Map<string, any>(days.map((d: any) => [d.user_id, d]));
     for (const [k, v] of Object.entries(optimisticDays)) {
@@ -340,21 +346,21 @@ export function AttendanceLogClient({
   const unmarkedIds = rows.filter((r: any) => !r.day).map((r: any) => r.emp.id);
 
   return (
-    <div className="space-y-6 cq-region" onClick={() => setOpenMenuId(null)}>
-      {/* Toolbar: filters left, actions right, max 1 primary button */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center h-[2.25rem] rounded-[0.5rem] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+    <div className="space-y-5 md:space-y-7 cq-region" onClick={() => setOpenMenuId(null)}>
+      {/* Toolbar: compact stacked bar on mobile, existing single row on desktop */}
+      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3 md:gap-4">
+        <div className="flex items-center justify-between md:justify-start gap-2">
+          <div className="flex-1 md:flex-none inline-flex items-center h-[2.5rem] md:h-[2.25rem] rounded-[0.5rem] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <button
               type="button"
               onClick={() => shiftDate(-1)}
               title="Previous Day"
               aria-label="Previous Day"
-              className="h-full px-2.5 text-[var(--secondary)] hover:bg-[var(--surface-muted)] cursor-pointer"
+              className="h-full px-3 md:px-2.5 text-[var(--secondary)] hover:bg-[var(--surface-muted)] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <label className="relative h-full border-x border-[var(--border)] px-3 inline-flex items-center gap-2 text-[0.8125rem] font-medium text-[var(--text)] cursor-pointer hover:bg-[var(--surface-muted)] tabular-nums">
+            <label className="relative flex-1 md:flex-none justify-center h-full border-x border-[var(--border)] px-3 inline-flex items-center gap-2 text-[0.875rem] font-medium text-[var(--text)] cursor-pointer hover:bg-[var(--surface-muted)] tabular-nums">
               <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span>{formatDisplayDate(selectedDate)}</span>
               <input
@@ -370,14 +376,14 @@ export function AttendanceLogClient({
               onClick={() => shiftDate(1)}
               title="Next Day"
               aria-label="Next Day"
-              className="h-full px-2.5 text-[var(--secondary)] hover:bg-[var(--surface-muted)] cursor-pointer"
+              className="h-full px-3 md:px-2.5 text-[var(--secondary)] hover:bg-[var(--surface-muted)] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
           {selectedDate !== todayIstDate() && (
             <Button size="md" variant="secondary" onClick={() => changeDate(todayIstDate())}>
-              Jump to Today
+              Today
             </Button>
           )}
         </div>
@@ -389,6 +395,7 @@ export function AttendanceLogClient({
                 size="md"
                 variant="primary"
                 loading={busyId === "all"}
+                className="flex-1 md:flex-none"
                 onClick={() =>
                   setBulkConfirm({
                     ids: selectedIds,
@@ -396,13 +403,14 @@ export function AttendanceLogClient({
                   })
                 }
               >
-                <CheckCheck className="h-4 w-4" /> Mark {formatIndianNumber(selectedIds.length)} Selected Present
+                <CheckCheck className="h-4 w-4" /> Mark {formatIndianNumber(selectedIds.length)} Present
               </Button>
             ) : counts.unmarked > 0 ? (
               <Button
                 size="md"
                 variant="primary"
                 loading={busyId === "all"}
+                className="flex-1 md:flex-none"
                 onClick={() =>
                   setBulkConfirm({
                     ids: unmarkedIds,
@@ -415,22 +423,23 @@ export function AttendanceLogClient({
             ) : null)}
 
           {attendanceModes.qr_scan && (
-            <Link href="/qr-scan">
+            <Link href="/qr-scan" className="shrink-0">
               <Button size="md" variant="secondary">
-                <QrCode className="h-4 w-4" /> Scan QR
+                <QrCode className="h-4 w-4" /> <span className="hidden sm:inline">Scan QR</span>
               </Button>
             </Link>
           )}
 
           {attendanceModes.manual && (
-            <Button size="md" variant="secondary" onClick={() => setManualOpen(true)}>
-              <PenSquare className="h-4 w-4" /> Manual Entry
+            <Button size="md" variant="secondary" onClick={() => setManualOpen(true)} className="shrink-0">
+              <PenSquare className="h-4 w-4" /> <span className="hidden sm:inline">Manual Entry</span>
             </Button>
           )}
 
           <Button
             size="md"
             variant="secondary"
+            className="shrink-0"
             onClick={() =>
               downloadCsv(
                 `attendance-${selectedDate}.csv`,
@@ -449,40 +458,31 @@ export function AttendanceLogClient({
               )
             }
           >
-            <Download className="h-4 w-4" /> Export CSV
+            <Download className="h-4 w-4" /> <span className="hidden sm:inline">Export CSV</span>
           </Button>
         </div>
       </div>
 
       {!attendanceModes.manual && (
-        <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-[0.8125rem] text-[var(--secondary)]">
+        <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface-muted)] px-5 py-3 text-[0.875rem] text-[var(--secondary)]">
           Manual roll-call and quick-mark actions are currently turned off by the Super Admin in Settings.
         </div>
       )}
 
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--soft-border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--link)] font-medium">
-            {notice.text}
-          </div>
-        ))}
-
       {/* Filter Bar */}
-      <SectionCard contentClassName="space-y-3">
-        <div className="flex flex-wrap gap-2">
-          <FilterChip label="All" count={counts.all} active={pillFilter === "all"} onClick={() => setPillFilter("all")} />
-          <FilterChip label="Unmarked" count={counts.unmarked} active={pillFilter === "unmarked"} onClick={() => setPillFilter("unmarked")} />
-          <FilterChip label="Present" count={counts.present} active={pillFilter === "present"} onClick={() => setPillFilter("present")} />
-          <FilterChip label="Late" count={counts.late} active={pillFilter === "late"} onClick={() => setPillFilter("late")} />
-          <FilterChip label="Half Day" count={counts.half} active={pillFilter === "half_day"} onClick={() => setPillFilter("half_day")} />
-          <FilterChip label="Absent" count={counts.absent} active={pillFilter === "absent"} onClick={() => setPillFilter("absent")} />
-          <FilterChip label="On Leave" count={counts.leave} active={pillFilter === "on_leave"} onClick={() => setPillFilter("on_leave")} />
+      <SectionCard contentClassName="space-y-3 md:space-y-4">
+        <div className="flex flex-nowrap overflow-x-auto pb-1 -mx-1 px-1 md:flex-wrap md:overflow-visible md:pb-0 md:mx-0 md:px-0 gap-2">
+          <FilterChip label="All" count={counts.all} active={pillFilter === "all"} onClick={() => setPillFilter("all")} className="shrink-0" />
+          <FilterChip label="Unmarked" count={counts.unmarked} active={pillFilter === "unmarked"} onClick={() => setPillFilter("unmarked")} className="shrink-0" />
+          <FilterChip label="Present" count={counts.present} active={pillFilter === "present"} onClick={() => setPillFilter("present")} className="shrink-0" />
+          <FilterChip label="Late" count={counts.late} active={pillFilter === "late"} onClick={() => setPillFilter("late")} className="shrink-0" />
+          <FilterChip label="Half Day" count={counts.half} active={pillFilter === "half_day"} onClick={() => setPillFilter("half_day")} className="shrink-0" />
+          <FilterChip label="Absent" count={counts.absent} active={pillFilter === "absent"} onClick={() => setPillFilter("absent")} className="shrink-0" />
+          <FilterChip label="On Leave" count={counts.leave} active={pillFilter === "on_leave"} onClick={() => setPillFilter("on_leave")} className="shrink-0" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-6 relative">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-2.5 md:gap-3">
+          <div className="col-span-2 md:col-span-6 relative">
             <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3 top-[0.625rem]" />
             <Input
               value={search}
@@ -491,7 +491,7 @@ export function AttendanceLogClient({
               className="pl-9"
             />
           </div>
-          <div className="md:col-span-3">
+          <div className="col-span-1 md:col-span-3">
             <Select value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
               <option value="all">All Branches</option>
               {branches.map((b: any) => (
@@ -501,7 +501,7 @@ export function AttendanceLogClient({
               ))}
             </Select>
           </div>
-          <div className="md:col-span-3">
+          <div className="col-span-1 md:col-span-3">
             <Select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
               <option value="all">All Departments</option>
               {departments.map((d: any) => (
@@ -538,10 +538,10 @@ export function AttendanceLogClient({
           <div className="hidden md:block">
             <TableCard>
               <table className="w-full text-left text-[0.875rem]">
-                <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                <thead className="h-[2.75rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
                   <tr>
                     {attendanceModes.manual && (
-                      <th className="pl-4 pr-2 w-10">
+                      <th className="pl-5 pr-2 w-11">
                         <input
                           type="checkbox"
                           checked={allSelected}
@@ -551,10 +551,10 @@ export function AttendanceLogClient({
                         />
                       </th>
                     )}
-                    <th className="px-4">Staff Member</th>
-                    <th className="px-4">Role &amp; Office</th>
-                    <th className="px-4">{hasAnyTimes ? "Status / Time" : "Status"}</th>
-                    <th className="px-4 text-right">{attendanceModes.manual ? "Quick Mark" : "Actions"}</th>
+                    <th className="px-5 py-3">Staff Member</th>
+                    <th className="px-5 py-3">Role &amp; Office</th>
+                    <th className="px-5 py-3">{hasAnyTimes ? "Status / Time" : "Status"}</th>
+                    <th className="px-5 py-3 text-right">{attendanceModes.manual ? "Quick Mark" : "Actions"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)] tabular-nums">
@@ -565,9 +565,9 @@ export function AttendanceLogClient({
                     const checked = selectedIds.includes(emp.id);
 
                     return (
-                      <tr key={emp.id} className="h-[3.5rem] hover:bg-[var(--surface-subtle)]/70 transition-colors duration-150">
+                      <tr key={emp.id} className="hover:bg-[var(--surface-subtle)]/70 transition-colors duration-150">
                         {attendanceModes.manual && (
-                          <td className="pl-4 pr-2">
+                          <td className="pl-5 pr-2 py-3.5">
                             <input
                               type="checkbox"
                               checked={checked}
@@ -577,7 +577,7 @@ export function AttendanceLogClient({
                             />
                           </td>
                         )}
-                        <td className="px-4">
+                        <td className="px-5 py-3.5">
                           <Link href={`/people/${emp.id}`} className="flex items-center gap-3 group">
                             <Avatar name={emp.full_name} />
                             <div>
@@ -590,17 +590,17 @@ export function AttendanceLogClient({
                             </div>
                           </Link>
                         </td>
-                        <td className="px-4">
+                        <td className="px-5 py-3.5">
                           <div className="font-medium text-[var(--text)]">{emp.designations?.name || emp.role}</div>
-                          <div className="text-[0.75rem] text-[var(--text-muted)]">
+                          <div className="text-[0.75rem] text-[var(--text-muted)] mt-0.5">
                             {emp.departments?.name || "General"} · {emp.branches?.name || "Main Office"}
                           </div>
                         </td>
-                        <td className="px-4">
+                        <td className="px-5 py-3.5">
                           {!day ? (
                             <Badge variant="neutral">Unmarked</Badge>
                           ) : (
-                            <div className="space-y-0.5">
+                            <div className="space-y-1">
                               <div className="flex items-center gap-2">
                                 <Badge
                                   showIcon
@@ -635,7 +635,7 @@ export function AttendanceLogClient({
                             </div>
                           )}
                         </td>
-                        <td className="px-4 text-right">
+                        <td className="px-5 py-3.5 text-right">
                           {attendanceModes.manual ? (
                             <div className="inline-flex items-center gap-1.5 relative">
                               {(
@@ -711,72 +711,85 @@ export function AttendanceLogClient({
             </TableCard>
           </div>
 
-          {/* Mobile Row Cards */}
-          <div className="md:hidden space-y-3">
+          {/* Mobile Row Cards — crisp minimal layout */}
+          <div className="md:hidden space-y-2.5">
             {filtered.map(({ emp, day }: any) => {
               const workedHrs = day?.worked_minutes ? (day.worked_minutes / 60).toFixed(1) : null;
               return (
                 <div
                   key={emp.id}
-                  className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
+                  className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <Link href={`/people/${emp.id}`} className="flex items-center gap-3 min-w-0">
-                      <Avatar name={emp.full_name} />
+                  <div className="flex items-center justify-between gap-2.5">
+                    <Link href={`/people/${emp.id}`} className="flex items-center gap-2.5 min-w-0">
+                      <Avatar name={emp.full_name} className="h-9 w-9" />
                       <div className="min-w-0">
-                        <div className="font-medium text-[var(--text)] truncate">{emp.full_name}</div>
-                        <div className="text-[0.75rem] text-[var(--text-muted)] truncate">
-                          {emp.employee_code || "—"} · {emp.departments?.name || "General"}
+                        <div className="text-[0.875rem] font-semibold text-[var(--text)] truncate">{emp.full_name}</div>
+                        <div className="text-[0.75rem] text-[var(--text-muted)] truncate tabular-nums">
+                          {day?.first_check_in_at
+                            ? `${formatIstTime(day.first_check_in_at)} – ${day.last_check_out_at ? formatIstTime(day.last_check_out_at) : "now"}`
+                            : emp.employee_code || emp.departments?.name || "—"}
                         </div>
                       </div>
                     </Link>
-                    {!day ? (
-                      <Badge variant="neutral">Unmarked</Badge>
-                    ) : (
-                      <Badge
-                        showIcon
-                        variant={
-                          day.status === "present"
-                            ? "primary"
-                            : day.status === "absent"
-                            ? "danger"
-                            : day.status === "late"
-                            ? "warning"
-                            : "muted"
-                        }
-                      >
-                        {STATUS_LABELS[day.status] ?? day.status}
-                        {workedHrs && Number(workedHrs) > 0 ? ` · ${workedHrs}h` : ""}
-                      </Badge>
-                    )}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {!day ? (
+                        <Badge variant="neutral">Unmarked</Badge>
+                      ) : (
+                        <Badge
+                          variant={
+                            day.status === "present"
+                              ? "primary"
+                              : day.status === "absent"
+                              ? "danger"
+                              : day.status === "late"
+                              ? "warning"
+                              : "muted"
+                          }
+                        >
+                          {STATUS_LABELS[day.status] ?? day.status}
+                          {workedHrs && Number(workedHrs) > 0 ? ` · ${workedHrs}h` : ""}
+                        </Badge>
+                      )}
+                      {attendanceModes.manual && (
+                        <button
+                          type="button"
+                          onClick={() => openManualForWorker(emp.id, day)}
+                          aria-label={`Edit times for ${emp.full_name}`}
+                          className="h-7 w-7 rounded-full inline-flex items-center justify-center text-[var(--muted)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                        >
+                          <PenSquare className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {attendanceModes.manual ? (
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="grid grid-cols-4 gap-1.5">
                       {(
                         [
                           { st: "present", label: "Present" },
                           { st: "late", label: "Late" },
-                          { st: "half_day", label: "Half Day" },
+                          { st: "half_day", label: "Half" },
                           { st: "absent", label: "Absent" },
                         ] as const
                       ).map((btn) => {
                         const isActive = day?.status === btn.st;
                         return (
-                          <Button
+                          <button
                             key={btn.st}
-                            size="sm"
-                            variant={isActive ? "primary" : "secondary"}
+                            type="button"
                             aria-pressed={isActive}
                             onClick={() => quickMark(emp, btn.st)}
+                            className={`h-8 rounded-[0.5rem] border text-[0.75rem] font-medium transition-colors cursor-pointer ${
+                              isActive
+                                ? "bg-[var(--primary)] border-[var(--primary)] text-white"
+                                : "bg-[var(--surface)] border-[var(--border)] text-[var(--secondary)] hover:bg-[var(--surface-muted)]"
+                            }`}
                           >
-                            {isActive && <Check className="h-3.5 w-3.5" />}
                             {btn.label}
-                          </Button>
+                          </button>
                         );
                       })}
-                      <Button size="sm" variant="ghost" onClick={() => openManualForWorker(emp.id, day)}>
-                        Edit Times
-                      </Button>
                     </div>
                   ) : (
                     <div className="flex justify-end">

@@ -73,6 +73,12 @@ export function PeopleManager({
     setPeopleList(people);
   }, [people]);
 
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
+
   const locByUser = useMemo(() => {
     const map = new Map<string, string[]>();
     for (const el of empLocations) {
@@ -234,15 +240,15 @@ export function PeopleManager({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-[0.875rem] font-semibold text-[var(--text)]">Staff Directory ({filtered.length})</h2>
-          <p className="text-[0.75rem] text-[var(--text-muted)]">View worker profiles, update assignments, or bulk-invite staff</p>
+    <div className="space-y-5 md:space-y-7">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 md:gap-4">
+        <div className="space-y-0.5">
+          <h2 className="text-[1rem] font-semibold text-[var(--text)]">Staff Directory ({filtered.length})</h2>
+          <p className="text-[0.875rem] text-[var(--text-muted)]">View worker profiles, update assignments, or bulk-invite staff</p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <Button variant="secondary" onClick={() => setCsvOpen(!csvOpen)}>
-            <Upload className="h-4 w-4" /> Bulk Invite (CSV)
+            <Upload className="h-4 w-4" /> Bulk Invite
           </Button>
           <Button
             variant="primary"
@@ -267,15 +273,6 @@ export function PeopleManager({
           </Button>
         </div>
       </div>
-
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
 
       {csvOpen && (
         <SectionCard
@@ -315,8 +312,8 @@ export function PeopleManager({
       )}
 
       <SectionCard>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-5 relative">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-3">
+          <div className="col-span-2 md:col-span-5 relative">
             <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3 top-[0.625rem]" />
             <Input
               value={search}
@@ -325,7 +322,7 @@ export function PeopleManager({
               className="pl-9"
             />
           </div>
-          <div className="md:col-span-2">
+          <div className="col-span-1 md:col-span-2">
             <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
               <option value="all">All Roles</option>
               {ROLE_OPTIONS.map((r) => (
@@ -333,7 +330,7 @@ export function PeopleManager({
               ))}
             </Select>
           </div>
-          <div className="md:col-span-2">
+          <div className="col-span-1 md:col-span-2">
             <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -342,7 +339,7 @@ export function PeopleManager({
               <option value="deactivated">Deactivated</option>
             </Select>
           </div>
-          <div className="md:col-span-3">
+          <div className="col-span-2 md:col-span-3">
             <Select value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
               <option value="all">All Branches</option>
               {branches.map((b: any) => (
@@ -356,75 +353,115 @@ export function PeopleManager({
       {filtered.length === 0 ? (
         <EmptyState message="No staff members match your search." />
       ) : (
-        <TableCard>
-          <table className="w-full text-left text-[0.875rem]">
-            <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-              <tr>
-                <th className="px-4">Staff Member</th>
-                <th className="px-4">Branch &amp; Department</th>
-                <th className="px-4">Role</th>
-                <th className="px-4">Status</th>
-                <th className="px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)] tabular-nums">
-              {filtered.map((p: any) => (
-                <tr key={p.id} className="h-[3.5rem] hover:bg-[var(--surface-subtle)]/70 transition-colors duration-150">
-                  <td className="px-4">
-                    <Link href={`/people/${p.id}`} className="flex items-center gap-3 group">
-                      <Avatar name={p.full_name} />
-                      <div>
-                        <div className="font-medium text-[var(--text)] group-hover:text-[var(--primary)] group-hover:underline">
-                          {p.full_name}
+        <>
+          <div className="hidden md:block">
+            <TableCard>
+              <table className="w-full text-left text-[0.875rem]">
+                <thead className="h-[2.75rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                  <tr>
+                    <th className="px-5 py-3">Staff Member</th>
+                    <th className="px-5 py-3">Branch &amp; Department</th>
+                    <th className="px-5 py-3">Role</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                  {filtered.map((p: any) => (
+                    <tr key={p.id} className="hover:bg-[var(--surface-subtle)]/70 transition-colors duration-150">
+                      <td className="px-5 py-3.5">
+                        <Link href={`/people/${p.id}`} className="flex items-center gap-3 group">
+                          <Avatar name={p.full_name} />
+                          <div>
+                            <div className="font-medium text-[var(--text)] group-hover:text-[var(--primary)] group-hover:underline">
+                              {p.full_name}
+                            </div>
+                            <div className="text-[0.75rem] text-[var(--text-muted)] mt-0.5">
+                              <span className="font-mono">{p.employee_code || "No ID"}</span> · {p.email}
+                            </div>
+                          </div>
+                        </Link>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="text-[var(--text)]">{p.branches?.name || "Not Assigned"}</div>
+                        <div className="text-[0.75rem] text-[var(--text-muted)] mt-0.5">
+                          {p.departments?.name || "—"} {p.teams?.name ? `· ${p.teams.name}` : ""}
                         </div>
-                        <div className="text-[0.75rem] text-[var(--text-muted)]">
-                          <span className="font-mono">{p.employee_code || "No ID"}</span> · {p.email}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Badge variant="neutral">{ROLE_LABELS[p.role] ?? p.role}</Badge>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Badge variant={p.account_status === "active" ? "primary" : "warning"}>
+                          {STATUS_LABELS[p.account_status] ?? p.account_status}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <Link href={`/people/${p.id}`}>
+                            <Button size="sm" variant="secondary">
+                              <Eye className="h-3.5 w-3.5" /> View
+                            </Button>
+                          </Link>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() =>
+                              setEditing({
+                                ...p,
+                                originalRole: p.role,
+                                originalStatus: p.account_status,
+                                primary_location_id: (locByUser.get(p.id) ?? [])[0] ?? "",
+                              })
+                            }
+                          >
+                            <UserCog className="h-3.5 w-3.5" /> Edit
+                          </Button>
                         </div>
-                      </div>
-                    </Link>
-                  </td>
-                  <td className="px-4">
-                    <div className="text-[var(--text)]">{p.branches?.name || "Not Assigned"}</div>
-                    <div className="text-[0.75rem] text-[var(--text-muted)]">
-                      {p.departments?.name || "—"} {p.teams?.name ? `· ${p.teams.name}` : ""}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableCard>
+          </div>
+
+          <div className="md:hidden rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)] overflow-hidden">
+            {filtered.map((p: any) => (
+              <div key={p.id} className="px-3.5 py-3 flex items-center justify-between gap-2.5">
+                <Link href={`/people/${p.id}`} className="flex items-center gap-3 min-w-0 flex-1">
+                  <Avatar name={p.full_name} className="h-9 w-9" />
+                  <div className="min-w-0">
+                    <div className="text-[0.875rem] font-semibold text-[var(--text)] truncate">{p.full_name}</div>
+                    <div className="text-[0.75rem] text-[var(--text-muted)] truncate mt-0.5">
+                      {p.employee_code || "No ID"} · {ROLE_LABELS[p.role] ?? p.role}
                     </div>
-                  </td>
-                  <td className="px-4">
-                    <Badge variant="neutral">{ROLE_LABELS[p.role] ?? p.role}</Badge>
-                  </td>
-                  <td className="px-4">
-                    <Badge variant={p.account_status === "active" ? "primary" : "warning"}>
-                      {STATUS_LABELS[p.account_status] ?? p.account_status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <Link href={`/people/${p.id}`}>
-                        <Button size="sm" variant="secondary">
-                          <Eye className="h-3.5 w-3.5" /> View
-                        </Button>
-                      </Link>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          setEditing({
-                            ...p,
-                            originalRole: p.role,
-                            originalStatus: p.account_status,
-                            primary_location_id: (locByUser.get(p.id) ?? [])[0] ?? "",
-                          })
-                        }
-                      >
-                        <UserCog className="h-3.5 w-3.5" /> Edit
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableCard>
+                  </div>
+                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Badge variant={p.account_status === "active" ? "primary" : "warning"}>
+                    {p.account_status === "pending" ? "Pending" : STATUS_LABELS[p.account_status] ?? p.account_status}
+                  </Badge>
+                  <button
+                    type="button"
+                    aria-label={`Edit ${p.full_name}`}
+                    onClick={() =>
+                      setEditing({
+                        ...p,
+                        originalRole: p.role,
+                        originalStatus: p.account_status,
+                        primary_location_id: (locByUser.get(p.id) ?? [])[0] ?? "",
+                      })
+                    }
+                    className="h-8 w-8 rounded-full border border-[var(--border)] bg-[var(--surface)] inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                  >
+                    <UserCog className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       <Dialog

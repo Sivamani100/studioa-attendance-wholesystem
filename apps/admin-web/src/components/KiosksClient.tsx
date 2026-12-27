@@ -4,11 +4,12 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatIstDateTime } from "@/lib/time";
-import { Button, EmptyState, ErrorState, Field, Input, SectionCard, Select, Toggle } from "@/components/ui";
+import { Button, EmptyState, Field, Input, SectionCard, Select, Toggle, useToast } from "@/components/ui";
 
 export function KiosksClient({ adminProfile, kiosks, branches, locations }: any) {
   const router = useRouter();
   const supabase = createClient();
+  const { toast } = useToast();
   const [form, setForm] = useState({
     name: "",
     device_code: "",
@@ -23,6 +24,12 @@ export function KiosksClient({ adminProfile, kiosks, branches, locations }: any)
   useEffect(() => {
     setKioskList(kiosks);
   }, [kiosks]);
+
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
 
   async function addKiosk(e: React.FormEvent) {
     e.preventDefault();
@@ -62,16 +69,7 @@ export function KiosksClient({ adminProfile, kiosks, branches, locations }: any)
   }
 
   return (
-    <div className="space-y-6">
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
-
+    <div className="space-y-7">
       <SectionCard title="Register Gate Kiosk Tablet" subtitle="Shared tablets verify Employee ID + live face match">
         <form onSubmit={addKiosk} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
           <Field label="Device Name">

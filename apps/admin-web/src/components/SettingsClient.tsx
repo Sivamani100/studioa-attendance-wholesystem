@@ -77,6 +77,12 @@ export function SettingsClient({
     setModes(parseAttendanceModes(org?.attendance_modes));
   }, [org?.attendance_modes]);
 
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
+
   const [delForm, setDelForm] = useState({
     delegator_id: managers?.[0]?.id ?? "",
     delegate_id: managers?.[1]?.id ?? managers?.[0]?.id ?? "",
@@ -417,15 +423,6 @@ export function SettingsClient({
 
   return (
     <div className="space-y-6">
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
-
       <SegmentedTabs
         value={tab}
         onChange={setTab}
@@ -442,7 +439,7 @@ export function SettingsClient({
       />
 
       {tab === "company" && (
-        <div className="space-y-6 max-w-3xl">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
           <SectionCard
             title="Attendance Modes"
             subtitle="Choose how staff and managers can record attendance. Changes apply to the staff mobile app and admin console."
@@ -455,21 +452,21 @@ export function SettingsClient({
             }
           >
             {!isSuperAdmin && (
-              <div className="mb-4 flex items-center gap-2.5 rounded-[0.5rem] border border-[var(--border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-[0.8125rem] text-[var(--accent-text)]">
+              <div className="mb-4 flex items-center gap-2.5 rounded-[0.5rem] border border-[var(--border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-[0.875rem] text-[var(--accent-text)]">
                 <Lock className="h-4 w-4 shrink-0" />
                 <span>Only the Owner / Main Admin (Super Admin) can turn attendance modes on or off.</span>
               </div>
             )}
 
             <div className="divide-y divide-[var(--border)]">
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-4 flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 h-8 w-8 rounded-[0.5rem] bg-[var(--primary-soft)] text-[var(--link)] flex items-center justify-center shrink-0">
                     <MapPin className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-[0.875rem] font-medium text-[var(--text)]">GPS + Live Face Recognition</div>
-                    <div className="text-[0.75rem] text-[var(--text-muted)]">
+                    <div className="text-[0.8125rem] text-[var(--text-muted)] mt-0.5">
                       Staff check in from their phone within the office radius with a live blink &amp; face scan.
                     </div>
                   </div>
@@ -482,14 +479,14 @@ export function SettingsClient({
                 />
               </div>
 
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-4 flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 h-8 w-8 rounded-[0.5rem] bg-[var(--primary-soft)] text-[var(--link)] flex items-center justify-center shrink-0">
                     <QrCode className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-[0.875rem] font-medium text-[var(--text)]">Unique QR Badge Scan</div>
-                    <div className="text-[0.75rem] text-[var(--text-muted)]">
+                    <div className="text-[0.8125rem] text-[var(--text-muted)] mt-0.5">
                       Every employee gets a unique QR badge in the app; admins &amp; managers scan it to mark in/out.
                     </div>
                   </div>
@@ -502,14 +499,14 @@ export function SettingsClient({
                 />
               </div>
 
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-4 flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 h-8 w-8 rounded-[0.5rem] bg-[var(--primary-soft)] text-[var(--link)] flex items-center justify-center shrink-0">
                     <CheckSquare className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-[0.875rem] font-medium text-[var(--text)]">Manual Roll-Call &amp; Bulk Mark</div>
-                    <div className="text-[0.75rem] text-[var(--text-muted)]">
+                    <div className="text-[0.8125rem] text-[var(--text-muted)] mt-0.5">
                       Admins select and mark staff Present, Late, Half Day, or Absent directly from Daily Attendance.
                     </div>
                   </div>
@@ -522,14 +519,14 @@ export function SettingsClient({
                 />
               </div>
 
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-4 flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 h-8 w-8 rounded-[0.5rem] bg-[var(--primary-soft)] text-[var(--link)] flex items-center justify-center shrink-0">
                     <Tablet className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-[0.875rem] font-medium text-[var(--text)]">Gate Kiosk Tablet</div>
-                    <div className="text-[0.75rem] text-[var(--text-muted)]">
+                    <div className="text-[0.8125rem] text-[var(--text-muted)] mt-0.5">
                       Shared entrance terminal where staff enter their employee code and scan their face.
                     </div>
                   </div>
@@ -542,14 +539,14 @@ export function SettingsClient({
                 />
               </div>
 
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-4 flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 h-8 w-8 rounded-[0.5rem] bg-[var(--primary-soft)] text-[var(--link)] flex items-center justify-center shrink-0">
                     <ScanLine className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-[0.875rem] font-medium text-[var(--text)]">Office Entrance QR Display</div>
-                    <div className="text-[0.75rem] text-[var(--text-muted)]">
+                    <div className="text-[0.8125rem] text-[var(--text-muted)] mt-0.5">
                       Display a live 60-second rotating Office QR at reception; employees scan it with non-mocked GPS.
                     </div>
                   </div>
@@ -562,14 +559,14 @@ export function SettingsClient({
                 />
               </div>
 
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-4 flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 h-8 w-8 rounded-[0.5rem] bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
                     <ShieldAlert className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-[0.875rem] font-medium text-[var(--text)]">Anti-Screenshot QR Security Lock</div>
-                    <div className="text-[0.75rem] text-[var(--text-muted)]">
+                    <div className="text-[0.8125rem] text-[var(--text-muted)] mt-0.5">
                       Block static QR screenshots; accept only single-use 90-second live refreshing QR codes.
                     </div>
                   </div>
@@ -583,7 +580,7 @@ export function SettingsClient({
               </div>
             </div>
 
-            <div className="pt-4 flex justify-end">
+            <div className="pt-5 mt-2 border-t border-[var(--border)] flex justify-end">
               <Button loading={modesBusy} disabled={!isSuperAdmin} onClick={saveAttendanceModes}>
                 Save Attendance Modes
               </Button>
@@ -821,7 +818,7 @@ export function SettingsClient({
                   <span className="text-[0.9375rem] font-semibold text-[var(--text)]">{s.name}</span>
                   <Badge variant="neutral">{s.shift_type}</Badge>
                 </div>
-                <div className="text-[0.8125rem] text-[var(--secondary)] tabular-nums">
+                <div className="text-[0.875rem] text-[var(--secondary)] tabular-nums">
                   {formatShiftTiming(s)} · Grace: {s.grace_minutes} mins · Full day: {Math.round(s.full_day_minutes / 60)}h
                 </div>
               </SectionCard>
@@ -894,7 +891,7 @@ export function SettingsClient({
           <div className="space-y-3">
             {policies.map((p: any) => (
               <SectionCard key={p.id} title={p.title}>
-                <p className="text-[0.8125rem] text-[var(--text-secondary)]">{p.body_markdown}</p>
+                <p className="text-[0.875rem] text-[var(--text-secondary)]">{p.body_markdown}</p>
               </SectionCard>
             ))}
           </div>

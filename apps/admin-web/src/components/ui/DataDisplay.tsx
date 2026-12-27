@@ -175,7 +175,7 @@ export function TableCard({
   return (
     <div className={cn("rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] overflow-hidden", className)}>
       {(title || action) && (
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 sm:px-6 py-4 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[0.9375rem] font-semibold text-[var(--text)]">{title}</h2>
           {action}
         </div>

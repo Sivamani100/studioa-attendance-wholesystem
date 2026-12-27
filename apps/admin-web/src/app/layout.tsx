@@ -3,8 +3,11 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 export const metadata: Metadata = {
-  title: "Gateway Attendance | Admin Console",
-  description: "Enterprise multi-branch attendance, shifts, leave, and payroll console",
+  title: "Studio A Architectures | Attendance Console",
+  description: "Studio A Architectures — attendance, shifts, leave, and payroll console",
+  icons: {
+    icon: "/studio-a-mark.png",
+  },
 };
 
 const THEME_INIT_SCRIPT = `

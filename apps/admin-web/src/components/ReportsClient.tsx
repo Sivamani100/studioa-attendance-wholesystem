@@ -47,13 +47,13 @@ export function ReportsClient({ since, days, branches, leaves }: any) {
   }, [days, branches, leaves]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-        <div>
-          <h2 className="text-[0.9375rem] font-semibold text-[var(--text)]">30-Day Analytics Summary</h2>
-          <p className="text-[0.75rem] text-[var(--text-muted)]">Since {formatDisplayDate(since)}</p>
+    <div className="space-y-7">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 md:gap-4 no-print">
+        <div className="space-y-0.5">
+          <h2 className="text-[1rem] font-semibold text-[var(--text)]">30-Day Analytics Summary</h2>
+          <p className="text-[0.875rem] text-[var(--text-muted)]">Since {formatDisplayDate(since)}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <Button size="md" variant="secondary" onClick={() => window.print()}>
             <Printer className="h-4 w-4" /> Print PDF
           </Button>
@@ -90,12 +90,12 @@ export function ReportsClient({ since, days, branches, leaves }: any) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SectionCard title="Branch Attendance Comparison">
           <div className="space-y-4">
             {metrics.byBranch.map((b: any) => (
               <div key={b.name} className="space-y-1.5">
-                <div className="flex justify-between text-[0.8125rem]">
+                <div className="flex justify-between text-[0.875rem]">
                   <span className="font-medium text-[var(--text)]">{b.name}</span>
                   <span className={b.pct < 80 ? "font-semibold text-[var(--accent-text)] tabular-nums" : "font-semibold text-[var(--link)] tabular-nums"}>{b.pct}%</span>
                 </div>

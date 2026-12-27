@@ -37,7 +37,7 @@ export function SegmentedTabs<T extends string = string>({
             aria-selected={active}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "touch-target h-[1.75rem] px-3 rounded-[0.375rem] text-[0.8125rem] font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer shrink-0",
+              "touch-target h-[1.875rem] px-3 rounded-[0.375rem] text-[0.875rem] font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer shrink-0",
               "transition-[background-color,color,border-color] duration-150 ease-out",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]",
               active
@@ -74,7 +74,7 @@ export function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "touch-target h-[1.75rem] inline-flex items-center gap-1.5 rounded-[0.5rem] border px-3 text-[0.8125rem] font-medium tabular-nums whitespace-nowrap cursor-pointer",
+        "touch-target h-[1.875rem] inline-flex items-center gap-1.5 rounded-[0.5rem] border px-3 text-[0.875rem] font-medium tabular-nums whitespace-nowrap cursor-pointer",
         "transition-[background-color,border-color,color] duration-150 ease-out",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]",
         active

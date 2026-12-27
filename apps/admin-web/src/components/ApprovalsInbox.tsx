@@ -15,6 +15,7 @@ import {
   SectionCard,
   SegmentedTabs,
   Select,
+  useToast,
 } from "@/components/ui";
 
 export function ApprovalsInbox({
@@ -32,6 +33,7 @@ export function ApprovalsInbox({
 }: any) {
   const router = useRouter();
   const supabase = createClient();
+  const { toast } = useToast();
   const initialTab =
     pendingUsers.length > 0
       ? "users"
@@ -60,6 +62,12 @@ export function ApprovalsInbox({
     setPhotosList(photoRequests);
     setReenrollList(reenrollments);
   }, [pendingUsers, leaveRequests, corrections, photoRequests, reenrollments]);
+
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
 
   const [selectedBranch, setSelectedBranch] = useState<Record<string, string>>({});
   const [selectedLocation, setSelectedLocation] = useState<Record<string, string>>({});
@@ -379,16 +387,8 @@ export function ApprovalsInbox({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {loadError && <ErrorState message={`Failed to load some approvals: ${loadError}`} />}
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
 
       <SegmentedTabs
         value={tab}
@@ -428,7 +428,7 @@ export function ApprovalsInbox({
                           </Badge>
                         )}
                       </div>
-                      <p className="text-[0.8125rem] text-[var(--text-secondary)] mt-0.5">
+                      <p className="text-[0.875rem] text-[var(--text-secondary)] mt-0.5">
                         {u.email} · {u.phone || "No phone"} ·{" "}
                         <span className="font-mono text-[0.75rem]">{u.employee_code || "Pending ID"}</span>
                       </p>
@@ -533,7 +533,7 @@ export function ApprovalsInbox({
                     <div className="text-[0.75rem] text-[var(--secondary)] mt-0.5 tabular-nums">
                       {formatDisplayDate(lr.start_date)} to {formatDisplayDate(lr.end_date)} ({lr.working_days_count} day{Number(lr.working_days_count) === 1 ? "" : "s"})
                     </div>
-                    <p className="text-[0.8125rem] text-[var(--text)] mt-1.5">{lr.reason}</p>
+                    <p className="text-[0.875rem] text-[var(--text)] mt-1.5">{lr.reason}</p>
                   </div>
                   <Badge variant="warning">Pending</Badge>
                 </div>
@@ -572,7 +572,7 @@ export function ApprovalsInbox({
                     <div className="text-[0.875rem] font-semibold text-[var(--text)]">
                       {c.profiles?.full_name} · {c.work_date}
                     </div>
-                    <p className="text-[0.8125rem] text-[var(--text-secondary)] mt-1">{c.reason}</p>
+                    <p className="text-[0.875rem] text-[var(--text-secondary)] mt-1">{c.reason}</p>
                     <div className="text-[0.75rem] text-[var(--text-muted)] mt-1 tabular-nums">
                       Requested In: {formatIstDateTime(c.requested_check_in_at)} | Out: {formatIstDateTime(c.requested_check_out_at)}
                     </div>

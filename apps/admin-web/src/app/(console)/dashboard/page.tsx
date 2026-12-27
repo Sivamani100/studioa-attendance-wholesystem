@@ -116,6 +116,17 @@ export default async function DashboardPage() {
   const lateHalfDelta = lateHalfTotal - yLateOrHalf;
   const leaveAbsentTotal = onLeaveOrAbsent + unmarkedCount;
 
+  const trendList = trendRows ?? [];
+  const trendTotals = trendList.reduce(
+    (acc: { present: number; half: number; late: number; absent: number }, d: any) => ({
+      present: acc.present + Number(d.present_count ?? 0),
+      half: acc.half + Number(d.half_day_count ?? 0),
+      late: acc.late + Number(d.late_count ?? 0),
+      absent: acc.absent + Number(d.leave_or_absent_count ?? 0),
+    }),
+    { present: 0, half: 0, late: 0, absent: 0 }
+  );
+
   let mobileCount = 0;
   let kioskCount = 0;
   let qrCount = 0;
@@ -244,21 +255,61 @@ export default async function DashboardPage() {
       </div>
 
       {/* Row 3: 14-Day Attendance Trend Chart + Right Panels */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         <SectionCard
           title="14-Day Attendance Trend"
           subtitle="Daily presence, late arrivals, and absences"
           className="xl:col-span-2"
+          contentClassName="flex flex-col gap-5"
         >
-          <TrendChart data={trendRows ?? []} />
+          <TrendChart data={trendList} />
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-4 sm:pt-5 border-t border-[var(--border)]">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[var(--muted)]">
+                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#1D4ED8] shrink-0" />
+                <span>Present</span>
+              </div>
+              <div className="text-[1.25rem] font-semibold text-[var(--text)] tabular-nums">
+                {formatIndianNumber(trendTotals.present)}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[var(--muted)]">
+                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#93C5FD] shrink-0" />
+                <span>Half Day</span>
+              </div>
+              <div className="text-[1.25rem] font-semibold text-[var(--text)] tabular-nums">
+                {formatIndianNumber(trendTotals.half)}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[var(--muted)]">
+                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#F59E0B] shrink-0" />
+                <span>Late</span>
+              </div>
+              <div className="text-[1.25rem] font-semibold text-[var(--text)] tabular-nums">
+                {formatIndianNumber(trendTotals.late)}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[var(--muted)]">
+                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#CBD5E1] shrink-0" />
+                <span>Leave / Absent</span>
+              </div>
+              <div className="text-[1.25rem] font-semibold text-[var(--text)] tabular-nums">
+                {formatIndianNumber(trendTotals.absent)}
+              </div>
+            </div>
+          </div>
         </SectionCard>
 
-        <div className="space-y-5">
+        <div className="space-y-6">
           <SectionCard title="Department Attendance">
-            <div className="space-y-3">
+            <div className="space-y-4">
               {deptStats.map((d) => (
                 <div key={d.name} className="space-y-1.5">
-                  <div className="flex justify-between text-[0.75rem]">
+                  <div className="flex justify-between text-[0.875rem]">
                     <span className="font-medium text-[var(--text)]">{d.name}</span>
                     <span className="text-[var(--secondary)] tabular-nums">
                       {formatIndianNumber(d.staffCount)} staff ·{" "}
@@ -301,7 +352,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Row 4: Punctuality & Follow-ups */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SectionCard
           title={
             <span className="inline-flex items-center gap-2">
@@ -311,7 +362,7 @@ export default async function DashboardPage() {
           }
         >
           {punctualityStars.length === 0 ? (
-            <p className="text-[0.8125rem] text-[var(--text-muted)]">No 14-day streaks yet.</p>
+            <p className="text-[0.875rem] text-[var(--text-muted)]">No 14-day streaks yet.</p>
           ) : (
             <div>
               {punctualityStars.map((u: any) => (
@@ -339,7 +390,7 @@ export default async function DashboardPage() {
           }
         >
           {followUps.length === 0 ? (
-            <p className="text-[0.8125rem] text-[var(--text-muted)]">No late or absent records in the last 14 days.</p>
+            <p className="text-[0.875rem] text-[var(--text-muted)]">No late or absent records in the last 14 days.</p>
           ) : (
             <div>
               {followUps.map((u: any) => (
@@ -364,68 +415,106 @@ export default async function DashboardPage() {
         </SectionCard>
       </div>
 
-      {/* Row 5: Latest Events Table */}
-      <TableCard
-        title="Latest Check-Ins & Check-Outs"
-        action={
-          <Link href="/attendance">
-            <Button size="sm" variant="secondary">
-              View All Today
-            </Button>
-          </Link>
-        }
-      >
-        <table className="w-full text-left text-[0.875rem]">
-          <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-            <tr>
-              <th className="px-4">Employee</th>
-              <th className="px-4 hidden sm:table-cell">Office</th>
-              <th className="px-4 hidden md:table-cell">Channel</th>
-              <th className="px-4">Event</th>
-              <th className="px-4 text-right">Time</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border)] tabular-nums">
-            {(recentEvents ?? []).map((ev: any) => (
-              <tr key={ev.id} className="h-[3.5rem] hover:bg-[var(--surface-subtle)]/70 transition-colors duration-150">
-                <td className="px-4">
-                  <Link href={`/people/${ev.user_id}`} className="flex items-center gap-3 group">
-                    <Avatar name={ev.profiles?.full_name || "Worker"} />
-                    <div>
-                      <div className="font-medium text-[var(--text)] group-hover:text-[var(--link)] group-hover:underline">
-                        {ev.profiles?.full_name}
-                      </div>
-                      <div className="font-mono text-[0.75rem] text-[var(--text-muted)]">
-                        {ev.profiles?.employee_code || "—"}
-                      </div>
-                    </div>
-                  </Link>
-                </td>
-                <td className="px-4 text-[var(--secondary)] hidden sm:table-cell">{ev.locations?.name ?? "Office"}</td>
-                <td className="px-4 hidden md:table-cell">
-                  <Badge variant="neutral">
-                    {ev.source === "mobile"
-                      ? "Mobile App"
-                      : ev.source === "kiosk"
-                      ? "Gate Kiosk"
-                      : ev.source === "qr_scan"
-                      ? "Staff QR"
-                      : ev.source === "office_qr"
-                      ? "Office QR"
-                      : "Manual"}
-                  </Badge>
-                </td>
-                <td className="px-4">
-                  <Badge variant={ev.event_type === "check_in" ? "primary" : "muted"} showIcon>
-                    {ev.event_type === "check_in" ? "Check In" : "Check Out"}
-                  </Badge>
-                </td>
-                <td className="px-4 text-right text-[var(--secondary)]">{formatIstTime(ev.recorded_at)}</td>
+      {/* Row 5: Latest Events (Table on desktop, clean minimal cards on mobile) */}
+      <div className="hidden md:block">
+        <TableCard
+          title="Latest Check-Ins & Check-Outs"
+          action={
+            <Link href="/attendance">
+              <Button size="sm" variant="secondary">
+                View All Today
+              </Button>
+            </Link>
+          }
+        >
+          <table className="w-full text-left text-[0.875rem]">
+            <thead className="h-[2.75rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
+              <tr>
+                <th className="px-3.5 sm:px-5 py-3">Employee</th>
+                <th className="px-3.5 sm:px-5 py-3 hidden sm:table-cell">Office</th>
+                <th className="px-3.5 sm:px-5 py-3 hidden md:table-cell">Channel</th>
+                <th className="px-3.5 sm:px-5 py-3">Event</th>
+                <th className="px-3.5 sm:px-5 py-3 text-right">Time</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableCard>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)] tabular-nums">
+              {(recentEvents ?? []).map((ev: any) => (
+                <tr key={ev.id} className="hover:bg-[var(--surface-subtle)]/70 transition-colors duration-150">
+                  <td className="px-3.5 sm:px-5 py-3 sm:py-3.5">
+                    <Link href={`/people/${ev.user_id}`} className="flex items-center gap-3 group">
+                      <Avatar name={ev.profiles?.full_name || "Worker"} />
+                      <div>
+                        <div className="font-medium text-[var(--text)] group-hover:text-[var(--link)] group-hover:underline">
+                          {ev.profiles?.full_name}
+                        </div>
+                        <div className="font-mono text-[0.75rem] text-[var(--text-muted)] mt-0.5">
+                          {ev.profiles?.employee_code || "—"}
+                        </div>
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="px-5 py-3.5 text-[var(--secondary)] hidden sm:table-cell">{ev.locations?.name ?? "Office"}</td>
+                  <td className="px-5 py-3.5 hidden md:table-cell">
+                    <Badge variant="neutral">
+                      {ev.source === "mobile"
+                        ? "Mobile App"
+                        : ev.source === "kiosk"
+                        ? "Gate Kiosk"
+                        : ev.source === "qr_scan"
+                        ? "Staff QR"
+                        : ev.source === "office_qr"
+                        ? "Office QR"
+                        : "Manual"}
+                    </Badge>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <Badge variant={ev.event_type === "check_in" ? "primary" : "muted"} showIcon>
+                      {ev.event_type === "check_in" ? "Check In" : "Check Out"}
+                    </Badge>
+                  </td>
+                  <td className="px-5 py-3.5 text-right text-[var(--secondary)]">{formatIstTime(ev.recorded_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableCard>
+      </div>
+
+      {/* Mobile minimal event feed */}
+      <div className="md:hidden">
+        <SectionCard
+          title="Recent Activity"
+          action={
+            <Link href="/attendance" className="text-[0.8125rem] font-medium text-[var(--link)]">
+              View All
+            </Link>
+          }
+          contentClassName="divide-y divide-[var(--border)]"
+        >
+          {(recentEvents ?? []).slice(0, 6).map((ev: any) => (
+            <Link
+              key={ev.id}
+              href={`/people/${ev.user_id}`}
+              className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Avatar name={ev.profiles?.full_name || "Worker"} className="h-8 w-8" />
+                <div className="min-w-0">
+                  <div className="text-[0.875rem] font-medium text-[var(--text)] truncate">
+                    {ev.profiles?.full_name}
+                  </div>
+                  <div className="text-[0.75rem] text-[var(--text-muted)] tabular-nums">
+                    {formatIstTime(ev.recorded_at)}
+                  </div>
+                </div>
+              </div>
+              <Badge variant={ev.event_type === "check_in" ? "primary" : "muted"}>
+                {ev.event_type === "check_in" ? "In" : "Out"}
+              </Badge>
+            </Link>
+          ))}
+        </SectionCard>
+      </div>
     </div>
   );
 }

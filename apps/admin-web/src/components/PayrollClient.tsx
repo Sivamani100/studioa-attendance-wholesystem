@@ -23,6 +23,12 @@ export function PayrollClient({ adminProfile, monthYear, summary, currentPeriod 
     setLockedOverride(null);
   }, [monthYear, currentPeriod]);
 
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
+
   const serverLocked = currentPeriod?.status === "locked" || currentPeriod?.status === "exported";
   const isLocked = lockedOverride ?? serverLocked;
 
@@ -82,16 +88,16 @@ export function PayrollClient({ adminProfile, monthYear, summary, currentPeriod 
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-[0.875rem] font-semibold text-[var(--text)]">Monthly Salary Sheet ({month})</h2>
-          <p className="text-[0.75rem] text-[var(--text-muted)]">
+    <div className="space-y-7">
+      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3 md:gap-4">
+        <div className="space-y-0.5">
+          <h2 className="text-[1rem] font-semibold text-[var(--text)]">Monthly Salary Sheet ({month})</h2>
+          <p className="text-[0.875rem] text-[var(--text-muted)]">
             Review payable days, export CSV, and lock the month once verified
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
           <Input
             type="month"
             value={month}
@@ -99,8 +105,9 @@ export function PayrollClient({ adminProfile, monthYear, summary, currentPeriod 
               setMonth(e.target.value);
               startTransition(() => router.push(`/payroll?month=${e.target.value}`));
             }}
-            className="w-40"
+            className="w-full sm:w-44 shrink-0"
           />
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
           <Button
             size="md"
             variant={isLocked ? "danger" : "secondary"}
@@ -135,68 +142,97 @@ export function PayrollClient({ adminProfile, monthYear, summary, currentPeriod 
           >
             <Download className="h-4 w-4" /> Export CSV
           </Button>
+          </div>
         </div>
       </div>
-
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
 
       {summary.length === 0 ? (
         <EmptyState message="No payroll attendance data recorded for this month." />
       ) : (
-        <TableCard>
-          <table className="w-full text-left text-[0.8125rem]">
-            <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-              <tr>
-                <th className="px-4">Employee</th>
-                <th className="px-4">Branch &amp; Dept</th>
-                <th className="px-4 text-right">On Time</th>
-                <th className="px-4 text-right">Late</th>
-                <th className="px-4 text-right">Half Day</th>
-                <th className="px-4 text-right">Paid Leave</th>
-                <th className="px-4 text-right">Absent</th>
-                <th className="px-4 text-right">Overtime</th>
-                <th className="px-4 text-right">Payable Days</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)] tabular-nums">
+        <>
+          <div className="hidden md:block">
+            <TableCard>
+              <table className="w-full text-left text-[0.875rem]">
+                <thead className="h-[2.75rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                  <tr>
+                    <th className="px-5 py-3">Employee</th>
+                    <th className="px-5 py-3">Branch &amp; Dept</th>
+                    <th className="px-5 py-3 text-right">On Time</th>
+                    <th className="px-5 py-3 text-right">Late</th>
+                    <th className="px-5 py-3 text-right">Half Day</th>
+                    <th className="px-5 py-3 text-right">Paid Leave</th>
+                    <th className="px-5 py-3 text-right">Absent</th>
+                    <th className="px-5 py-3 text-right">Overtime</th>
+                    <th className="px-5 py-3 text-right">Payable Days</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                  {summary.map((s: any) => (
+                    <tr key={s.user_id} className="hover:bg-[var(--surface-subtle)]/70">
+                      <td className="px-5 py-3.5">
+                        <div className="font-medium text-[var(--text)]">{s.full_name}</div>
+                        <div className="font-mono text-[0.75rem] text-[var(--text-muted)] mt-0.5">{s.employee_code}</div>
+                      </td>
+                      <td className="px-5 py-3.5 text-[var(--text-secondary)]">
+                        {s.branch_name} · {s.department_name}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-medium">{formatIndianNumber(s.present_days)}</td>
+                      <td className="px-5 py-3.5 text-right text-[var(--accent-text)]">{formatIndianNumber(s.late_days)}</td>
+                      <td className="px-5 py-3.5 text-right">{formatIndianNumber(s.half_days)}</td>
+                      <td className="px-5 py-3.5 text-right">{formatIndianNumber(s.paid_leave_days)}</td>
+                      <td className="px-5 py-3.5 text-right text-[var(--danger-text)]">{formatIndianNumber(s.unpaid_or_absent_days)}</td>
+                      <td className="px-5 py-3.5 text-right">{s.overtime_hours}h</td>
+                      <td className="px-5 py-3.5 text-right font-bold text-[var(--link)]">{s.payable_days}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-[var(--surface-muted)] font-semibold">
+                    <td className="px-5 py-3.5" colSpan={2}>Total ({summary.length} employees)</td>
+                    <td className="px-5 py-3.5 text-right">{formatIndianNumber(totals.present)}</td>
+                    <td className="px-5 py-3.5 text-right">{formatIndianNumber(totals.late)}</td>
+                    <td className="px-5 py-3.5 text-right">{formatIndianNumber(totals.half)}</td>
+                    <td className="px-5 py-3.5 text-right">{formatIndianNumber(totals.leave)}</td>
+                    <td className="px-5 py-3.5 text-right">{formatIndianNumber(totals.absent)}</td>
+                    <td className="px-5 py-3.5 text-right">{totals.ot.toFixed(1)}h</td>
+                    <td className="px-5 py-3.5 text-right text-[var(--primary)]">{totals.payable.toFixed(1)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </TableCard>
+          </div>
+
+          <div className="md:hidden space-y-3">
+            <div className="grid grid-cols-3 gap-2 rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-center">
+              <div>
+                <div className="text-[0.6875rem] text-[var(--text-muted)]">On Time</div>
+                <div className="text-[0.9375rem] font-bold text-[var(--text)] tabular-nums">{formatIndianNumber(totals.present)}</div>
+              </div>
+              <div>
+                <div className="text-[0.6875rem] text-[var(--text-muted)]">Absent</div>
+                <div className="text-[0.9375rem] font-bold text-[var(--danger-text)] tabular-nums">{formatIndianNumber(totals.absent)}</div>
+              </div>
+              <div>
+                <div className="text-[0.6875rem] text-[var(--text-muted)]">Payable</div>
+                <div className="text-[0.9375rem] font-bold text-[var(--link)] tabular-nums">{totals.payable.toFixed(1)}d</div>
+              </div>
+            </div>
+            <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)] overflow-hidden">
               {summary.map((s: any) => (
-                <tr key={s.user_id} className="h-[3.5rem] hover:bg-[var(--surface-subtle)]/70">
-                  <td className="px-4">
-                    <div className="font-medium text-[var(--text)]">{s.full_name}</div>
-                    <div className="font-mono text-[0.75rem] text-[var(--text-muted)]">{s.employee_code}</div>
-                  </td>
-                  <td className="px-4 text-[var(--text-secondary)]">
-                    {s.branch_name} · {s.department_name}
-                  </td>
-                  <td className="px-4 text-right font-medium">{formatIndianNumber(s.present_days)}</td>
-                  <td className="px-4 text-right text-[var(--accent-text)]">{formatIndianNumber(s.late_days)}</td>
-                  <td className="px-4 text-right">{formatIndianNumber(s.half_days)}</td>
-                  <td className="px-4 text-right">{formatIndianNumber(s.paid_leave_days)}</td>
-                  <td className="px-4 text-right text-[var(--danger-text)]">{formatIndianNumber(s.unpaid_or_absent_days)}</td>
-                  <td className="px-4 text-right">{s.overtime_hours}h</td>
-                  <td className="px-4 text-right font-bold text-[var(--link)]">{s.payable_days}</td>
-                </tr>
+                <div key={s.user_id} className="px-3.5 py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[0.875rem] font-semibold text-[var(--text)] truncate">{s.full_name}</div>
+                    <div className="text-[0.75rem] text-[var(--text-muted)] tabular-nums mt-0.5">
+                      {formatIndianNumber(s.present_days)} on time · {formatIndianNumber(s.late_days)} late · {formatIndianNumber(s.unpaid_or_absent_days)} abs
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[1rem] font-bold text-[var(--link)] tabular-nums">{s.payable_days}</div>
+                    <div className="text-[0.6875rem] text-[var(--text-muted)]">days</div>
+                  </div>
+                </div>
               ))}
-              <tr className="h-[2.75rem] bg-[var(--surface-muted)] font-semibold">
-                <td className="px-4" colSpan={2}>Total ({summary.length} employees)</td>
-                <td className="px-4 text-right">{formatIndianNumber(totals.present)}</td>
-                <td className="px-4 text-right">{formatIndianNumber(totals.late)}</td>
-                <td className="px-4 text-right">{formatIndianNumber(totals.half)}</td>
-                <td className="px-4 text-right">{formatIndianNumber(totals.leave)}</td>
-                <td className="px-4 text-right">{formatIndianNumber(totals.absent)}</td>
-                <td className="px-4 text-right">{totals.ot.toFixed(1)}h</td>
-                <td className="px-4 text-right text-[var(--primary)]">{totals.payable.toFixed(1)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </TableCard>
+            </div>
+          </div>
+        </>
       )}
 
       <ConfirmDialog

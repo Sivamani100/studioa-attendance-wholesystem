@@ -13,6 +13,7 @@ import {
   SectionCard,
   Select,
   TableCard,
+  useToast,
 } from "@/components/ui";
 
 const SCOPE_LABELS: Record<string, string> = {
@@ -37,6 +38,7 @@ export function RostersClient({
 }: any) {
   const router = useRouter();
   const supabase = createClient();
+  const { toast } = useToast();
 
   const [scopeType, setScopeType] = useState("person");
   const [targetId, setTargetId] = useState(staff[0]?.id ?? "");
@@ -52,6 +54,12 @@ export function RostersClient({
     setAssignmentsList(assignments);
     setSwapsList(swaps);
   }, [assignments, swaps]);
+
+  useEffect(() => {
+    if (!notice) return;
+    toast({ message: notice.text, tone: notice.type === "error" ? "error" : "info" });
+    setNotice(null);
+  }, [notice, toast]);
 
   const affectedCount = useMemo(() => {
     if (scopeType === "company") return staff.length;
@@ -131,16 +139,7 @@ export function RostersClient({
   }
 
   return (
-    <div className="space-y-6">
-      {notice &&
-        (notice.type === "error" ? (
-          <ErrorState message={notice.text} />
-        ) : (
-          <div className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-[0.8125rem] text-[var(--primary)] font-medium">
-            {notice.text}
-          </div>
-        ))}
-
+    <div className="space-y-7">
       <SectionCard title="Shift Coverage" subtitle="Configured shift timings across all offices">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {shifts.map((s: any) => (
@@ -226,7 +225,7 @@ export function RostersClient({
       {swapsList.length > 0 && (
         <SectionCard title={`Shift Swap Requests (${swapsList.length})`} contentClassName="divide-y divide-[var(--border)]">
           {swapsList.map((sw: any) => (
-            <div key={sw.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 text-[0.8125rem]">
+            <div key={sw.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 text-[0.875rem]">
               <div>
                 <span className="font-medium text-[var(--text)]">{sw.profiles?.full_name}</span> requested{" "}
                 <span className="font-medium text-[var(--primary)]">{sw.shifts?.name}</span> on{" "}
@@ -241,32 +240,54 @@ export function RostersClient({
         </SectionCard>
       )}
 
-      <TableCard title="Active Shift Rules">
-        <table className="w-full text-left text-[0.8125rem]">
-          <thead className="h-[2.5rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-            <tr>
-              <th className="px-4">Scope</th>
-              <th className="px-4">Assignee</th>
-              <th className="px-4">Shift</th>
-              <th className="px-4 text-right">Effective From</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border)] tabular-nums">
-            {assignmentsList.map((a: any) => (
-              <tr key={a.id} className="h-[2.75rem] hover:bg-[var(--surface-subtle)]/70">
-                <td className="px-4">
-                  <Badge variant="neutral">{SCOPE_LABELS[a.scope_type] ?? a.scope_type}</Badge>
-                </td>
-                <td className="px-4 text-[var(--text)]">
-                  {a.profiles?.full_name || a.teams?.name || a.departments?.name || a.branches?.name || "All Workers"}
-                </td>
-                <td className="px-4 font-medium text-[var(--text)]">{a.shifts?.name}</td>
-                <td className="px-4 text-right text-[var(--text-secondary)]">{formatDisplayDate(a.effective_from)}</td>
+      <div className="hidden md:block">
+        <TableCard title="Active Shift Rules">
+          <table className="w-full text-left text-[0.875rem]">
+            <thead className="h-[2.75rem] bg-[var(--surface-muted)] border-b border-[var(--border)] text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
+              <tr>
+                <th className="px-5 py-3">Scope</th>
+                <th className="px-5 py-3">Assignee</th>
+                <th className="px-5 py-3">Shift</th>
+                <th className="px-5 py-3 text-right">Effective From</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableCard>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)] tabular-nums">
+              {assignmentsList.map((a: any) => (
+                <tr key={a.id} className="hover:bg-[var(--surface-subtle)]/70">
+                  <td className="px-5 py-3.5">
+                    <Badge variant="neutral">{SCOPE_LABELS[a.scope_type] ?? a.scope_type}</Badge>
+                  </td>
+                  <td className="px-5 py-3.5 text-[var(--text)]">
+                    {a.profiles?.full_name || a.teams?.name || a.departments?.name || a.branches?.name || "All Workers"}
+                  </td>
+                  <td className="px-5 py-3.5 font-medium text-[var(--text)]">{a.shifts?.name}</td>
+                  <td className="px-5 py-3.5 text-right text-[var(--text-secondary)]">{formatDisplayDate(a.effective_from)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableCard>
+      </div>
+
+      <div className="md:hidden space-y-3">
+        <div className="text-[0.875rem] font-semibold text-[var(--text)] px-0.5">Active Shift Rules</div>
+        {assignmentsList.map((a: any) => (
+          <div key={a.id} className="rounded-[0.75rem] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[0.875rem] font-semibold text-[var(--text)] truncate">
+                  {a.profiles?.full_name || a.teams?.name || a.departments?.name || a.branches?.name || "All Workers"}
+                </div>
+                <div className="text-[0.8125rem] text-[var(--secondary)] mt-0.5">{a.shifts?.name}</div>
+              </div>
+              <Badge variant="neutral">{SCOPE_LABELS[a.scope_type] ?? a.scope_type}</Badge>
+            </div>
+            <div className="text-[0.75rem] text-[var(--text-muted)] tabular-nums">
+              From {formatDisplayDate(a.effective_from)}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

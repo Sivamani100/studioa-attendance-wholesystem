@@ -47,7 +47,7 @@ export function TrendChart({ data }: { data: TrendDatum[] }) {
 
   return (
     <div className="space-y-3 w-full">
-      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1.5">
+      <div className="flex flex-wrap items-center justify-start sm:justify-end gap-x-3.5 gap-y-1.5">
         {SERIES.map((s) => (
           <div key={s.key} className="inline-flex items-center gap-1.5 text-[0.75rem] text-[var(--muted)]">
             <span className="h-2.5 w-2.5 rounded-[2px] shrink-0" style={{ backgroundColor: s.color }} />
@@ -56,17 +56,17 @@ export function TrendChart({ data }: { data: TrendDatum[] }) {
         ))}
       </div>
 
-      <div className="w-full h-[14rem]">
+      <div className="w-full h-[15rem] sm:h-[21rem]">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }} maxBarSize={28}>
+          <BarChart data={chartData} margin={{ top: 8, right: 4, left: -22, bottom: 0 }} maxBarSize={26}>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
             <XAxis
               dataKey="tickLabel"
               axisLine={false}
               tickLine={false}
               interval="preserveStartEnd"
-              minTickGap={22}
-              tick={{ fill: "var(--muted)", fontSize: 12 }}
+              minTickGap={28}
+              tick={{ fill: "var(--muted)", fontSize: 11 }}
               dy={6}
             />
             <YAxis
@@ -74,7 +74,7 @@ export function TrendChart({ data }: { data: TrendDatum[] }) {
               tickLine={false}
               allowDecimals={false}
               tickFormatter={(v) => formatIndianNumber(v)}
-              tick={{ fill: "var(--muted)", fontSize: 12 }}
+              tick={{ fill: "var(--muted)", fontSize: 11 }}
             />
             <Tooltip
               cursor={{ fill: "var(--surface-muted)" }}
