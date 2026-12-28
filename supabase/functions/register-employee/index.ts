@@ -119,11 +119,65 @@ Deno.serve(async (req: Request) => {
     let qualityMetadata: Record<string, unknown> = { ml_status: "awaiting_face_service" };
     let duplicateUserIds: string[] = [];
 
-    const faceServiceUrl = Deno.env.get("FACE_SERVICE_URL");
-    if (faceServiceUrl && straight_image_base64 && left_image_base64 && right_image_base64) {
+    const faceServiceUrl = Deno.env.get("FACE_SERVICE_URL")?.trim();
+    const faceServiceSecret = Deno.env.get("FACE_SERVICE_SECRET")?.trim() ?? "";
+
+    // Support direct embedding extraction for Profile -> Face verification re-enrollments
+    if (body.mode === "extract_only") {
+      if (!hasBase64) {
+        return json({ error: "All 3 face scan captures are required." }, 400);
+      }
+      if (!faceServiceUrl) {
+        return json({ ok: true, used_server: false, embedding: normalizeEmbedding512(face_embedding), quality_metadata: quality_metadata ?? {} });
+      }
+      try {
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (faceServiceSecret) headers["X-Face-Service-Secret"] = faceServiceSecret;
+        const mlResp = await fetch(`${faceServiceUrl.replace(/\/$/, "")}/v1/enroll/extract`, {
+          method: "POST",
+          headers,
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({
+            straight_image_base64,
+            left_image_base64,
+            right_image_base64,
+          }),
+        });
+        const mlData = await mlResp.json().catch(() => ({}));
+        if (!mlResp.ok) {
+          return json({ error: mlData.detail ?? "Face quality check failed", code: "FACE_QUALITY_FAILED" }, 422);
+        }
+        return json({
+          ok: true,
+          used_server: true,
+          embedding: mlData.embedding,
+          quality_metadata: {
+            provider: mlData.provider,
+            angles: mlData.angles,
+            straight_embedding: mlData.straight_embedding,
+            left_embedding: mlData.left_embedding,
+            right_embedding: mlData.right_embedding,
+            stored_source: "railway_insightface_buffalo_l",
+          },
+        });
+      } catch (err) {
+        return json(
+          {
+            error: `Face verification server unreachable: ${err instanceof Error ? err.message : "timeout"}`,
+            code: "FACE_SERVICE_UNREACHABLE",
+          },
+          503
+        );
+      }
+    }
+
+    if (faceServiceUrl && straight_image_base64) {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (faceServiceSecret) headers["X-Face-Service-Secret"] = faceServiceSecret;
       const mlResp = await fetch(`${faceServiceUrl.replace(/\/$/, "")}/v1/enroll/extract`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
+        signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           straight_image_base64,
           left_image_base64,
@@ -136,7 +190,14 @@ Deno.serve(async (req: Request) => {
       }
       const mlData = await mlResp.json();
       embedding = mlData.embedding;
-      qualityMetadata = { provider: mlData.provider, angles: mlData.angles };
+      qualityMetadata = {
+        provider: mlData.provider,
+        angles: mlData.angles,
+        straight_embedding: mlData.straight_embedding,
+        left_embedding: mlData.left_embedding,
+        right_embedding: mlData.right_embedding,
+        stored_source: "railway_insightface_buffalo_l",
+      };
     } else {
       const clientEmb = normalizeEmbedding512(face_embedding);
       if (clientEmb) {

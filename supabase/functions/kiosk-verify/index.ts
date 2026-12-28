@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     if (authErr || !userRes.user) return json({ error: "Unauthorized" }, 401);
 
     const admin = createClient(supabaseUrl, serviceKey);
-    const { kiosk_device_id, employee_code, event_type = "check_in", capture_image_base64, capture_photo_path, capture_embedding, liveness_signals } =
+    const { kiosk_device_id, employee_code, event_type = "check_in", capture_image_base64, liveness_frames_base64, capture_photo_path, capture_embedding, liveness_signals } =
       await req.json();
 
     if (!kiosk_device_id || !employee_code || !capture_photo_path) {
@@ -126,31 +126,57 @@ Deno.serve(async (req: Request) => {
     let faceScore: number | null = null;
     let livenessPassed = false;
     let faceProvider = "google_mlkit_mobilefacenet_v2";
-    const faceServiceUrl = Deno.env.get("FACE_SERVICE_URL");
+    const faceServiceUrl = Deno.env.get("FACE_SERVICE_URL")?.trim();
+    const faceServiceSecret = Deno.env.get("FACE_SERVICE_SECRET")?.trim() ?? "";
     const onDeviceThreshold = 0.72;
     const minComponentThreshold = 0.66;
 
     if (faceServiceUrl && enrollment?.embedding && capture_image_base64) {
-      const refEmbedding = typeof enrollment.embedding === "string"
-        ? JSON.parse(enrollment.embedding)
-        : enrollment.embedding;
+      const refEmbedding = normalizeEmbedding512(enrollment.embedding);
+      if (!refEmbedding) {
+        return json({ error: "Stored face template is invalid. Please re-scan employee face.", code: "INVALID_TEMPLATE" }, 422);
+      }
+      const qm = (enrollment.quality_metadata as Record<string, unknown> | null) ?? {};
+      const gallery: Record<string, number[]> = {};
+      for (const k of ["straight_embedding", "left_embedding", "right_embedding"]) {
+        const v = normalizeEmbedding512(qm[k]);
+        if (v) gallery[k] = v;
+      }
 
-      const verifyResp = await fetch(`${faceServiceUrl.replace(/\/$/, "")}/v1/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          capture_image_base64,
-          reference_embedding: refEmbedding,
-          challenge_type: "kiosk",
-        }),
-      });
-      const verifyData = await verifyResp.json();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (faceServiceSecret) headers["X-Face-Service-Secret"] = faceServiceSecret;
+
+      let verifyResp: Response;
+      try {
+        verifyResp = await fetch(`${faceServiceUrl.replace(/\/$/, "")}/v1/verify`, {
+          method: "POST",
+          headers,
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({
+            capture_image_base64,
+            reference_embedding: refEmbedding,
+            gallery_embeddings: Object.keys(gallery).length > 0 ? gallery : undefined,
+            challenge_type: "kiosk",
+            liveness_frames_base64: liveness_frames_base64 ?? null,
+          }),
+        });
+      } catch (err) {
+        return json(
+          { error: `Face verification server unreachable (${err instanceof Error ? err.message : "timeout"}).`, code: "FACE_SERVICE_UNREACHABLE" },
+          503
+        );
+      }
+
+      const verifyData = await verifyResp.json().catch(() => ({}));
       faceScore = verifyData.similarity_score ?? 0;
       livenessPassed = Boolean(verifyData.liveness_passed);
-      faceProvider = verifyData.provider ?? "face_service";
+      faceProvider = verifyData.provider ?? "insightface-buffalo_l";
 
       if (!verifyResp.ok || !verifyData.verified) {
-        return json({ error: verifyData.reason ?? "Face mismatch on kiosk", code: "FACE_VERIFICATION_FAILED" }, 403);
+        return json(
+          { error: verifyData.reason ?? verifyData.detail ?? "Face mismatch on kiosk", code: "FACE_VERIFICATION_FAILED", similarity_score: faceScore },
+          verifyResp.status >= 500 ? 503 : 403
+        );
       }
     } else {
       if (!enrollment?.embedding) {

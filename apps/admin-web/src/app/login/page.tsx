@@ -38,9 +38,7 @@ function LoginForm() {
   return (
     <div className="w-full max-w-[420px] rounded-[0.75rem] bg-[var(--surface)] p-6 border border-[var(--border)] space-y-5">
       <div className="flex items-center gap-3">
-        <div className="h-11 w-11 rounded-[0.5rem] bg-[var(--surface-muted)] border border-[var(--border)] flex items-center justify-center shrink-0 p-1">
-          <img src="/studio-a-logo.svg" alt="Studio A Architectures" className="h-full w-full object-contain" />
-        </div>
+        <img src="/studio-a-logo.svg" alt="Studio A Architectures" className="h-10 w-10 object-contain shrink-0" />
         <div>
           <h1 className="text-[1.125rem] font-semibold text-[var(--text)] leading-tight">Studio A Architectures</h1>
           <p className="text-[0.75rem] text-[var(--text-muted)]">Admin &amp; Manager Sign In</p>
